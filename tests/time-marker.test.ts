@@ -1,12 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  DEFAULT_TIME_COLOR,
   TIME_PRESETS,
   TOP_SECTION_ID,
   applyMenuPosition,
   formatDateOnly,
   formatDateTimeMinute,
+  normalizeHexColor,
   normalizeMenuPosition,
+  wrapWithColor,
 } from "../src/modules/time-marker/core.ts";
 
 test("formats date as YYYY年MM月DD日", () => {
@@ -82,4 +85,22 @@ test("applyMenuPosition sets native sections for insert and clipboard, and leave
   applyMenuPosition({}, makeItem(), "bottom");
 
   assert.deepEqual(assigned, ["insert", "clipboard"]);
+});
+
+test("wrapWithColor wraps timestamp with font color tag when enabled", () => {
+  assert.equal(
+    wrapWithColor("2026年12月24日23:14", true, "#ff0000"),
+    '<font color="#ff0000">2026年12月24日23:14</font>',
+  );
+  assert.equal(
+    wrapWithColor("2026年12月24日", false, "#ff0000"),
+    "2026年12月24日",
+  );
+});
+
+test("normalizeHexColor expands 3-digit hex and rejects invalid strings", () => {
+  assert.equal(normalizeHexColor("#F00"), "#ff0000");
+  assert.equal(normalizeHexColor(" #1a2B3c "), "#1a2b3c");
+  assert.equal(normalizeHexColor("red"), DEFAULT_TIME_COLOR);
+  assert.equal(normalizeHexColor('"><script>'), DEFAULT_TIME_COLOR);
 });

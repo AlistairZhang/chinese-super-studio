@@ -1,6 +1,11 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
 import type ChineseSuperStudioPlugin from "./main";
-import { TimeMenuPosition, normalizeMenuPosition } from "./modules/time-marker/core";
+import {
+  DEFAULT_TIME_COLOR,
+  TimeMenuPosition,
+  normalizeHexColor,
+  normalizeMenuPosition,
+} from "./modules/time-marker/core";
 
 export interface OutlineSettings {
   /** 目录最大宽度（像素），同时不超过窗格宽度的 38%。 */
@@ -12,6 +17,10 @@ export interface OutlineSettings {
 export interface TimeMarkerSettings {
   /** 「插入时间」在编辑器右键菜单中的位置。 */
   menuPosition: TimeMenuPosition;
+  /** 是否使用 <font color="..."> 为插入的时间添加文字颜色。 */
+  enableColor: boolean;
+  /** 时间文字的十六进制颜色（默认 #ff0000）。 */
+  color: string;
 }
 
 export interface ModuleToggles {
@@ -38,6 +47,8 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   },
   timeMarker: {
     menuPosition: "top",
+    enableColor: true,
+    color: DEFAULT_TIME_COLOR,
   },
 };
 
@@ -59,6 +70,14 @@ export function mergeSettings(saved: unknown): StudioSettings {
       menuPosition: normalizeMenuPosition(
         savedTimeMarker?.menuPosition,
         DEFAULT_SETTINGS.timeMarker.menuPosition,
+      ),
+      enableColor:
+        typeof savedTimeMarker?.enableColor === "boolean"
+          ? savedTimeMarker.enableColor
+          : DEFAULT_SETTINGS.timeMarker.enableColor,
+      color: normalizeHexColor(
+        savedTimeMarker?.color,
+        DEFAULT_SETTINGS.timeMarker.color,
       ),
     },
   };
@@ -151,6 +170,41 @@ export class StudioSettingTab extends PluginSettingTab {
               await this.plugin.saveSettings();
             });
         });
+
+      new Setting(containerEl)
+        .setName("为时间添加文字颜色")
+        .setDesc("开启后使用 <font color=\"...\"> 标签包裹插入的时间，方便在正文中醒目标记。")
+        .addToggle((toggle) => toggle
+          .setValue(this.plugin.settings.timeMarker.enableColor)
+          .onChange(async (value) => {
+            this.plugin.settings.timeMarker.enableColor = value;
+            await this.plugin.saveSettings();
+            this.display();
+          }));
+
+      if (this.plugin.settings.timeMarker.enableColor) {
+        const colorSetting = new Setting(containerEl)
+          .setName("文字颜色")
+          .setDesc(`当前色值：${this.plugin.settings.timeMarker.color}（默认红色 #ff0000）。`);
+
+        colorSetting
+          .addColorPicker((picker) => picker
+            .setValue(this.plugin.settings.timeMarker.color)
+            .onChange(async (value) => {
+              const normalized = normalizeHexColor(value);
+              this.plugin.settings.timeMarker.color = normalized;
+              colorSetting.setDesc(`当前色值：${normalized}（默认红色 #ff0000）。`);
+              await this.plugin.saveSettings();
+            }))
+          .addExtraButton((button) => button
+            .setIcon("reset")
+            .setTooltip("恢复默认红色")
+            .onClick(async () => {
+              this.plugin.settings.timeMarker.color = DEFAULT_TIME_COLOR;
+              await this.plugin.saveSettings();
+              this.display();
+            }));
+      }
     }
   }
 }

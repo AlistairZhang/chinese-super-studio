@@ -7,7 +7,7 @@
 import { Component, Editor, Menu, MenuItem } from "obsidian";
 import type ChineseSuperStudioPlugin from "../../main";
 import type { TimeMarkerSettings } from "../../settings";
-import { TIME_PRESETS, applyMenuPosition } from "./core";
+import { TIME_PRESETS, applyMenuPosition, wrapWithColor } from "./core";
 
 interface MenuItemWithSubmenu extends MenuItem {
   setSubmenu?: () => Menu;
@@ -66,8 +66,10 @@ export class TimeMarkerModule extends Component {
     }
   }
 
-  private insertText(editor: Editor, text: string): void {
-    editor.replaceSelection(text);
+  private insertText(editor: Editor, rawText: string): void {
+    const { enableColor, color } = this.settings;
+    const output = wrapWithColor(rawText, enableColor, color);
+    editor.replaceSelection(output);
     editor.focus();
   }
 }

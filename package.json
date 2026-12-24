@@ -1,6 +1,6 @@
 {
   "name": "chinese-super-studio",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "All-in-one Chinese writing toolkit for Obsidian.",
   "main": "main.js",

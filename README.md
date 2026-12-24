@@ -32,8 +32,8 @@ An all-in-one toolkit for Chinese writing in Obsidian. Every feature lives in it
 
 在 Markdown 编辑器中右键即可看到 **「插入时间」** 菜单项，展开二级菜单后提供两个常用中文时间格式，点击直接插入到当前光标位置：
 
-- **日期**：例如 `2026年12月24日`
-- **日期与时间**：例如 `2026年12月24日23:00`
+- **日期**：例如 `<font color="#ff0000">2026年12月24日</font>`
+- **日期与时间**：例如 `<font color="#ff0000">2026年12月24日23:14</font>`
 
 可调整的设置：
 
@@ -41,6 +41,8 @@ An all-in-one toolkit for Chinese writing in Obsidian. Every feature lives in it
 | --- | --- | --- |
 | 启用右键插入时间 | 开关整个模块 | 开启 |
 | 右键菜单位置 | 可选：菜单最顶部、「插入」分组附近、「剪切／复制／粘贴」分组附近、菜单最底部 | 菜单最顶部 |
+| 为时间添加文字颜色 | 使用 `<font color="...">` 包裹插入的时间 | 开启 |
+| 文字颜色 | 通过取色器自定义文字颜色 | `#ff0000`（红色） |
 
 > 更多中文写作模块正在开发中。
 

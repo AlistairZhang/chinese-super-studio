@@ -1,7 +1,7 @@
 {
   "id": "chinese-super-studio",
   "name": "Chinese Super Studio",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minAppVersion": "1.4.0",
   "description": "All-in-one toolkit for Chinese writing, with a persistent Feishu-style outline and right-click Chinese date/time insertion.",
   "author": "AlistairZhang",

@@ -5,6 +5,8 @@
 
 export type TimeMenuPosition = "top" | "insert" | "clipboard" | "bottom";
 
+export const DEFAULT_TIME_COLOR = "#ff0000";
+
 export interface TimePreset {
   id: "date" | "datetime";
   label: string;
@@ -29,6 +31,25 @@ export function formatDateTimeMinute(date: Date = new Date()): string {
   const hours = pad2(date.getHours());
   const minutes = pad2(date.getMinutes());
   return `${formatDateOnly(date)}${hours}:${minutes}`;
+}
+
+/** 校验并规范化 6 位十六进制颜色，无效时回退到默认红色 #ff0000。 */
+export function normalizeHexColor(value: unknown, fallback: string = DEFAULT_TIME_COLOR): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim().toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(trimmed)) return trimmed;
+  if (/^#[0-9a-f]{3}$/.test(trimmed)) {
+    const [, r, g, b] = trimmed;
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  return fallback;
+}
+
+/** 按设置决定是否使用 <font color="..."> 包裹时间文本。 */
+export function wrapWithColor(text: string, enableColor: boolean, color: string): string {
+  if (!enableColor) return text;
+  const safeColor = normalizeHexColor(color);
+  return `<font color="${safeColor}">${text}</font>`;
 }
 
 export const TIME_PRESETS: readonly TimePreset[] = [
