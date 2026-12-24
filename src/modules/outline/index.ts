@@ -1,0 +1,81 @@
+import { Component, MarkdownView } from "obsidian";
+import type ChineseSuperStudioPlugin from "../../main";
+import type { OutlineSettings } from "../../settings";
+import { OutlineOverlay } from "./overlay";
+
+/** 浮动目录模块：为每个打开的 Markdown 窗格挂载一个常驻目录。 */
+export class OutlineModule extends Component {
+  private readonly overlays = new Map<MarkdownView, OutlineOverlay>();
+  private timer: number | null = null;
+  private stopped = false;
+
+  constructor(private readonly plugin: ChineseSuperStudioPlugin) {
+    super();
+  }
+
+  get app() {
+    return this.plugin.app;
+  }
+
+  get settings(): OutlineSettings {
+    return this.plugin.settings.outline;
+  }
+
+  onload(): void {
+    const { workspace, metadataCache, vault } = this.app;
+    this.registerEvent(workspace.on("layout-change", () => this.scheduleRefresh()));
+    this.registerEvent(workspace.on("active-leaf-change", () => this.scheduleRefresh()));
+    this.registerEvent(workspace.on("file-open", () => this.scheduleRefresh()));
+    this.registerEvent(vault.on("rename", () => this.scheduleRefresh()));
+    this.registerEvent(metadataCache.on("changed", (file) => {
+      for (const [view, overlay] of this.overlays) {
+        if (view.file?.path === file.path) overlay.refresh();
+      }
+    }));
+    workspace.onLayoutReady(() => this.refresh());
+  }
+
+  /** 设置变更后，让所有已挂载的目录立即应用新设置。 */
+  applySettings(): void {
+    for (const overlay of this.overlays.values()) overlay.applySettings();
+  }
+
+  private scheduleRefresh(): void {
+    if (this.stopped) return;
+    if (this.timer !== null) window.clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => {
+      this.timer = null;
+      this.refresh();
+    }, 100);
+  }
+
+  private refresh(): void {
+    if (this.stopped) return;
+    const views = new Set(
+      this.app.workspace.getLeavesOfType("markdown")
+        .map((leaf) => leaf.view)
+        .filter((view): view is MarkdownView => view instanceof MarkdownView && !!view.file),
+    );
+    for (const [view, overlay] of this.overlays) {
+      if (!views.has(view) || !view.containerEl.isConnected) {
+        this.removeChild(overlay);
+        this.overlays.delete(view);
+      }
+    }
+    for (const view of views) {
+      let overlay = this.overlays.get(view);
+      if (!overlay && view.containerEl.isConnected) {
+        overlay = this.addChild(new OutlineOverlay(this, view));
+        this.overlays.set(view, overlay);
+      }
+      overlay?.refresh();
+    }
+  }
+
+  onunload(): void {
+    this.stopped = true;
+    if (this.timer !== null) window.clearTimeout(this.timer);
+    // 子组件（各窗格目录）由 Component 自动卸载。
+    this.overlays.clear();
+  }
+}

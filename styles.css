@@ -1,0 +1,162 @@
+/* ==========================================================================
+   Chinese Super Studio
+   ========================================================================== */
+
+/* ───────── 浮动目录（移植自 lzjin426/obsidian-feishu-outline，MIT） ───────── */
+
+/* 目录与正文共享窗格，从不遮挡正文。 */
+.workspace-leaf-content[data-type="markdown"] .view-content.cs-outline-host {
+  position: relative;
+}
+
+.cs-outline-host.cs-outline-reflow :is(.cm-scroller:not(:where(.cm-table-widget .cm-scroller)), .markdown-preview-view) {
+  /* 保留笔记宽度类插件使用的视口宽度，只让内部页面列为目录让出空间。 */
+  padding-inline-start: calc(var(--cs-outline-base-padding, 0px) + var(--cs-outline-inset, 0px)) !important;
+}
+
+/* 正文列变窄时，带缓存宽高属性的图片不能被拉伸变形。 */
+.cs-outline-host.cs-outline-reflow .image-embed img {
+  height: auto;
+}
+
+.cs-outline-root {
+  --cs-outline-text: #595f68;
+  --cs-outline-active: #1456f0;
+  --cs-outline-hover: #f5f6f7;
+  position: absolute;
+  inset-block-start: var(--cs-outline-top, 0px);
+  inset-inline-start: 0;
+  z-index: 6;
+  width: fit-content;
+  min-width: var(--cs-outline-min-width, 120px);
+  max-width: var(--cs-outline-max-width, 300px);
+  height: calc(100% - var(--cs-outline-top, 0px));
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--cs-outline-text);
+  text-align: start;
+  pointer-events: none;
+}
+
+.theme-dark .cs-outline-root {
+  --cs-outline-text: var(--text-muted);
+  --cs-outline-active: #7aa2ff;
+  --cs-outline-hover: var(--background-modifier-hover);
+}
+
+.cs-outline-root button {
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.cs-outline-root button:focus-visible {
+  outline: 2px solid var(--cs-outline-active);
+  outline-offset: -2px;
+}
+
+.cs-outline-panel {
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: 16px;
+  pointer-events: auto;
+  background: transparent;
+}
+
+.cs-outline-title {
+  margin: 0 20px 6px;
+  contain: inline-size;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-outline-title.cs-outline-hidden {
+  display: none;
+}
+
+.cs-outline-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-bottom: 20px;
+  scrollbar-width: thin;
+}
+
+.cs-outline-root .cs-outline-heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 30px;
+  height: auto;
+  padding: 4px 20px 4px calc(20px + var(--cs-outline-depth, 0) * 14px);
+  margin: 0;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+  text-align: start;
+}
+
+.cs-outline-root .cs-outline-heading:hover {
+  background: var(--cs-outline-hover);
+}
+
+.cs-outline-root .cs-outline-heading.is-active {
+  color: var(--cs-outline-active);
+}
+
+.cs-outline-label {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-outline-label :is(p, h1, h2, h3, h4, h5, h6) {
+  display: inline;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font: inherit;
+  color: inherit;
+}
+
+.cs-outline-label mjx-container {
+  margin: 0 !important;
+  font-size: 100% !important;
+}
+
+/* 标题中的强调样式跟随目录颜色，包括当前章节高亮。 */
+.cs-outline-label :is(strong, b, em, i, mark, code) {
+  color: inherit !important;
+}
+
+.cs-outline-label mjx-container[display="true"] {
+  display: inline-block;
+}
+
+.cs-outline-empty {
+  padding: 4px 20px;
+  color: var(--cs-outline-text);
+}

@@ -1,0 +1,10 @@
+{
+  "id": "chinese-super-studio",
+  "name": "Chinese Super Studio",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "All-in-one toolkit for Chinese writing, with a persistent Feishu-style outline that renders math and highlights the current section.",
+  "author": "AlistairZhang",
+  "authorUrl": "https://github.com/AlistairZhang",
+  "isDesktopOnly": true
+}
