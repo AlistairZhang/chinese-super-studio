@@ -1,5 +1,6 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
 import type ChineseSuperStudioPlugin from "./main";
+import { TimeMenuPosition, normalizeMenuPosition } from "./modules/time-marker/core";
 
 export interface OutlineSettings {
   /** 目录最大宽度（像素），同时不超过窗格宽度的 38%。 */
@@ -8,8 +9,14 @@ export interface OutlineSettings {
   showTitle: boolean;
 }
 
+export interface TimeMarkerSettings {
+  /** 「插入时间」在编辑器右键菜单中的位置。 */
+  menuPosition: TimeMenuPosition;
+}
+
 export interface ModuleToggles {
   outline: boolean;
+  timeMarker: boolean;
 }
 
 export type ModuleId = keyof ModuleToggles;
@@ -17,24 +24,43 @@ export type ModuleId = keyof ModuleToggles;
 export interface StudioSettings {
   modules: ModuleToggles;
   outline: OutlineSettings;
+  timeMarker: TimeMarkerSettings;
 }
 
 export const DEFAULT_SETTINGS: StudioSettings = {
   modules: {
     outline: true,
+    timeMarker: true,
   },
   outline: {
     maxWidth: 300,
     showTitle: true,
   },
+  timeMarker: {
+    menuPosition: "top",
+  },
+};
+
+const TIME_MENU_POSITION_LABELS: Record<TimeMenuPosition, string> = {
+  top: "菜单最顶部（第一项）",
+  insert: "「插入」分组附近",
+  clipboard: "「剪切／复制／粘贴」分组附近",
+  bottom: "菜单最底部",
 };
 
 /** 按默认值深度合并已保存的设置，保证新增设置项在旧数据上也有默认值。 */
 export function mergeSettings(saved: unknown): StudioSettings {
   const data = (saved && typeof saved === "object" ? saved : {}) as Partial<StudioSettings>;
+  const savedTimeMarker = data.timeMarker as Partial<TimeMarkerSettings> | undefined;
   return {
     modules: { ...DEFAULT_SETTINGS.modules, ...(data.modules ?? {}) },
     outline: { ...DEFAULT_SETTINGS.outline, ...(data.outline ?? {}) },
+    timeMarker: {
+      menuPosition: normalizeMenuPosition(
+        savedTimeMarker?.menuPosition,
+        DEFAULT_SETTINGS.timeMarker.menuPosition,
+      ),
+    },
   };
 }
 
@@ -65,36 +91,66 @@ export class StudioSettingTab extends PluginSettingTab {
           this.display();
         }));
 
-    if (!this.plugin.settings.modules.outline) return;
+    if (this.plugin.settings.modules.outline) {
+      new Setting(containerEl)
+        .setName("目录最大宽度")
+        .setDesc("目录最多占用的宽度（像素），同时不会超过文档窗格宽度的 38%。左侧留白不足时，正文会自动右移让出空间，不会被目录遮挡。")
+        .addSlider((slider) => slider
+          .setLimits(160, 400, 10)
+          .setValue(this.plugin.settings.outline.maxWidth)
+          .setDynamicTooltip()
+          .onChange(async (value) => {
+            this.plugin.settings.outline.maxWidth = value;
+            await this.plugin.saveSettings();
+          }))
+        .addExtraButton((button) => button
+          .setIcon("reset")
+          .setTooltip("恢复默认值")
+          .onClick(async () => {
+            this.plugin.settings.outline.maxWidth = DEFAULT_SETTINGS.outline.maxWidth;
+            await this.plugin.saveSettings();
+            this.display();
+          }));
+
+      new Setting(containerEl)
+        .setName("显示笔记名")
+        .setDesc("在目录顶部显示当前笔记的文件名。")
+        .addToggle((toggle) => toggle
+          .setValue(this.plugin.settings.outline.showTitle)
+          .onChange(async (value) => {
+            this.plugin.settings.outline.showTitle = value;
+            await this.plugin.saveSettings();
+          }));
+    }
+
+    // ───────── 插入时间 ─────────
+    new Setting(containerEl).setName("插入时间").setHeading();
 
     new Setting(containerEl)
-      .setName("目录最大宽度")
-      .setDesc("目录最多占用的宽度（像素），同时不会超过文档窗格宽度的 38%。左侧留白不足时，正文会自动右移让出空间，不会被目录遮挡。")
-      .addSlider((slider) => slider
-        .setLimits(160, 400, 10)
-        .setValue(this.plugin.settings.outline.maxWidth)
-        .setDynamicTooltip()
+      .setName("启用右键插入时间")
+      .setDesc("在编辑器右键菜单中显示「插入时间」，展开二级菜单后可在光标处插入当前日期（如 2026年12月24日）或日期与时间（如 2026年12月24日23:00）。")
+      .addToggle((toggle) => toggle
+        .setValue(this.plugin.settings.modules.timeMarker)
         .onChange(async (value) => {
-          this.plugin.settings.outline.maxWidth = value;
-          await this.plugin.saveSettings();
-        }))
-      .addExtraButton((button) => button
-        .setIcon("reset")
-        .setTooltip("恢复默认值")
-        .onClick(async () => {
-          this.plugin.settings.outline.maxWidth = DEFAULT_SETTINGS.outline.maxWidth;
-          await this.plugin.saveSettings();
+          await this.plugin.setModuleEnabled("timeMarker", value);
           this.display();
         }));
 
-    new Setting(containerEl)
-      .setName("显示笔记名")
-      .setDesc("在目录顶部显示当前笔记的文件名。")
-      .addToggle((toggle) => toggle
-        .setValue(this.plugin.settings.outline.showTitle)
-        .onChange(async (value) => {
-          this.plugin.settings.outline.showTitle = value;
-          await this.plugin.saveSettings();
-        }));
+    if (this.plugin.settings.modules.timeMarker) {
+      new Setting(containerEl)
+        .setName("右键菜单位置")
+        .setDesc("调整「插入时间」在编辑器右键菜单中的显示位置，修改后立即生效。")
+        .addDropdown((dropdown) => {
+          (Object.keys(TIME_MENU_POSITION_LABELS) as TimeMenuPosition[]).forEach((key) => {
+            dropdown.addOption(key, TIME_MENU_POSITION_LABELS[key]);
+          });
+          dropdown
+            .setValue(this.plugin.settings.timeMarker.menuPosition)
+            .onChange(async (value) => {
+              this.plugin.settings.timeMarker.menuPosition = normalizeMenuPosition(value);
+              await this.plugin.saveSettings();
+            });
+        });
+    }
   }
 }

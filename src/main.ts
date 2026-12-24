@@ -1,5 +1,6 @@
 import { Component, Plugin } from "obsidian";
 import { OutlineModule } from "./modules/outline";
+import { TimeMarkerModule } from "./modules/time-marker";
 import { ModuleId, StudioSettings, StudioSettingTab, mergeSettings } from "./settings";
 
 /** 每个功能模块都是一个可独立加载／卸载的 Component，并可选地响应设置变更。 */
@@ -9,6 +10,7 @@ interface StudioModule extends Component {
 
 const MODULE_FACTORIES: Record<ModuleId, (plugin: ChineseSuperStudioPlugin) => StudioModule> = {
   outline: (plugin) => new OutlineModule(plugin),
+  timeMarker: (plugin) => new TimeMarkerModule(plugin),
 };
 
 export default class ChineseSuperStudioPlugin extends Plugin {

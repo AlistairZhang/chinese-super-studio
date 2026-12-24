@@ -28,6 +28,20 @@ An all-in-one toolkit for Chinese writing in Obsidian. Every feature lives in it
 | 目录最大宽度 | 160–400 像素，同时不超过窗格宽度的 38% | 300 |
 | 显示笔记名 | 在目录顶部显示当前笔记的文件名 | 开启 |
 
+### 插入时间
+
+在 Markdown 编辑器中右键即可看到 **「插入时间」** 菜单项，展开二级菜单后提供两个常用中文时间格式，点击直接插入到当前光标位置：
+
+- **日期**：例如 `2026年12月24日`
+- **日期与时间**：例如 `2026年12月24日23:00`
+
+可调整的设置：
+
+| 设置项 | 说明 | 默认值 |
+| --- | --- | --- |
+| 启用右键插入时间 | 开关整个模块 | 开启 |
+| 右键菜单位置 | 可选：菜单最顶部、「插入」分组附近、「剪切／复制／粘贴」分组附近、菜单最底部 | 菜单最顶部 |
+
 > 更多中文写作模块正在开发中。
 
 ## 安装
@@ -57,7 +71,8 @@ npm test        # 运行单元测试
 
 ## 致谢
 
-浮动目录模块移植自 [lzjin426/obsidian-feishu-outline](https://github.com/lzjin426/obsidian-feishu-outline)（MIT 许可，Copyright (c) 2026 Fullstop），并改为常驻显示、增加了宽度和笔记名设置。本项目与飞书官方无关。
+- 浮动目录模块移植自 [lzjin426/obsidian-feishu-outline](https://github.com/lzjin426/obsidian-feishu-outline)（MIT 许可，Copyright (c) 2026 Fullstop），并改为常驻显示、增加了宽度和笔记名设置。本项目与飞书官方无关。
+- 插入时间模块精简移植自 [fengsy2007/obsidian-time-marker](https://github.com/fengsy2007/obsidian-time-marker)（MIT 许可，参考自 [Gru80/obsidian-timestamper](https://github.com/Gru80/obsidian-timestamper)），改为右键二级菜单并支持自定义菜单位置。
 
 ## 许可
 
