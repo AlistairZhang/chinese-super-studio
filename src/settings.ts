@@ -21,6 +21,8 @@ export interface TimeMarkerSettings {
   enableColor: boolean;
   /** 时间文字的十六进制颜色（默认 #ff0000）。 */
   color: string;
+  /** 插入时间后是否自动添加一个换行符，方便继续书写。 */
+  addNewlineAfter: boolean;
 }
 
 export interface ModuleToggles {
@@ -49,6 +51,7 @@ export const DEFAULT_SETTINGS: StudioSettings = {
     menuPosition: "top",
     enableColor: true,
     color: DEFAULT_TIME_COLOR,
+    addNewlineAfter: true,
   },
 };
 
@@ -79,6 +82,10 @@ export function mergeSettings(saved: unknown): StudioSettings {
         savedTimeMarker?.color,
         DEFAULT_SETTINGS.timeMarker.color,
       ),
+      addNewlineAfter:
+        typeof savedTimeMarker?.addNewlineAfter === "boolean"
+          ? savedTimeMarker.addNewlineAfter
+          : DEFAULT_SETTINGS.timeMarker.addNewlineAfter,
     },
   };
 }
@@ -205,6 +212,16 @@ export class StudioSettingTab extends PluginSettingTab {
               this.display();
             }));
       }
+
+      new Setting(containerEl)
+        .setName("插入后自动换行")
+        .setDesc("在插入的时间后面自动添加一个换行符，光标移至下一行，方便直接继续书写。")
+        .addToggle((toggle) => toggle
+          .setValue(this.plugin.settings.timeMarker.addNewlineAfter)
+          .onChange(async (value) => {
+            this.plugin.settings.timeMarker.addNewlineAfter = value;
+            await this.plugin.saveSettings();
+          }));
     }
   }
 }

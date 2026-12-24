@@ -5,6 +5,7 @@ import {
   TIME_PRESETS,
   TOP_SECTION_ID,
   applyMenuPosition,
+  buildTimestampOutput,
   formatDateOnly,
   formatDateTimeMinute,
   normalizeHexColor,
@@ -103,4 +104,31 @@ test("normalizeHexColor expands 3-digit hex and rejects invalid strings", () => 
   assert.equal(normalizeHexColor(" #1a2B3c "), "#1a2b3c");
   assert.equal(normalizeHexColor("red"), DEFAULT_TIME_COLOR);
   assert.equal(normalizeHexColor('"><script>'), DEFAULT_TIME_COLOR);
+});
+
+test("buildTimestampOutput appends newline when addNewlineAfter is enabled", () => {
+  assert.equal(
+    buildTimestampOutput("2026年12月24日23:24", {
+      enableColor: true,
+      color: "#ff0000",
+      addNewlineAfter: true,
+    }),
+    '<font color="#ff0000">2026年12月24日23:24</font>\n',
+  );
+  assert.equal(
+    buildTimestampOutput("2026年12月24日", {
+      enableColor: false,
+      color: "#ff0000",
+      addNewlineAfter: true,
+    }),
+    "2026年12月24日\n",
+  );
+  assert.equal(
+    buildTimestampOutput("2026年12月24日23:24", {
+      enableColor: true,
+      color: "#ff0000",
+      addNewlineAfter: false,
+    }),
+    '<font color="#ff0000">2026年12月24日23:24</font>',
+  );
 });

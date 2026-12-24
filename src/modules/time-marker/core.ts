@@ -52,6 +52,18 @@ export function wrapWithColor(text: string, enableColor: boolean, color: string)
   return `<font color="${safeColor}">${text}</font>`;
 }
 
+export interface TimestampFormatOptions {
+  enableColor: boolean;
+  color: string;
+  addNewlineAfter: boolean;
+}
+
+/** 生成最终写入编辑器的时间文本（含可选颜色标签与末尾自动换行）。 */
+export function buildTimestampOutput(rawText: string, options: TimestampFormatOptions): string {
+  const colored = wrapWithColor(rawText, options.enableColor, options.color);
+  return options.addNewlineAfter ? `${colored}\n` : colored;
+}
+
 export const TIME_PRESETS: readonly TimePreset[] = [
   {
     id: "date",
