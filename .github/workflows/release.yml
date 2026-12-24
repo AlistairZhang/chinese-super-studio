@@ -1,6 +1,6 @@
 name: Release
 
-# 推送形如 0.1.0 的标签（不带 v 前缀）时，自动构建并发布 Release，
+# 推送形如 0.2.3 的标签（不带 v 前缀）时，自动测试、构建、生成官方构建溯源认证并发布 Release，
 # 附带 Obsidian 安装所需的 main.js、manifest.json、styles.css。
 on:
   push:
@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build:
@@ -25,6 +27,14 @@ jobs:
           npm ci
           npm run build
           npm test
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
 
       - name: Create or update release
         env:

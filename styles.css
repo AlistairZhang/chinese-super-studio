@@ -9,9 +9,10 @@
   position: relative;
 }
 
-.cs-outline-host.cs-outline-reflow :is(.cm-scroller:not(:where(.cm-table-widget .cm-scroller)), .markdown-preview-view) {
+.workspace-leaf-content[data-type="markdown"] .view-content.cs-outline-host.cs-outline-reflow .markdown-source-view.mod-cm6 .cm-scroller:not(:where(.cm-table-widget .cm-scroller)),
+.workspace-leaf-content[data-type="markdown"] .view-content.cs-outline-host.cs-outline-reflow .markdown-reading-view .markdown-preview-view {
   /* 保留笔记宽度类插件使用的视口宽度，只让内部页面列为目录让出空间。 */
-  padding-inline-start: calc(var(--cs-outline-base-padding, 0px) + var(--cs-outline-inset, 0px)) !important;
+  padding-inline-start: calc(var(--cs-outline-base-padding, 0px) + var(--cs-outline-inset, 0px));
 }
 
 /* 正文列变窄时，带缓存宽高属性的图片不能被拉伸变形。 */
@@ -97,7 +98,6 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   padding-bottom: 20px;
-  scrollbar-width: thin;
 }
 
 .cs-outline-root .cs-outline-heading {
@@ -133,26 +133,26 @@
   text-overflow: ellipsis;
 }
 
-.cs-outline-label :is(p, h1, h2, h3, h4, h5, h6) {
+.cs-outline-root .cs-outline-panel .cs-outline-heading .cs-outline-label :is(p, h1, h2, h3, h4, h5, h6) {
   display: inline;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
+  margin: 0;
+  padding: 0;
+  border: 0;
   font: inherit;
   color: inherit;
 }
 
-.cs-outline-label mjx-container {
-  margin: 0 !important;
-  font-size: 100% !important;
+.cs-outline-root .cs-outline-panel .cs-outline-heading .cs-outline-label .MathJax {
+  margin: 0;
+  font-size: 100%;
 }
 
 /* 标题中的强调样式跟随目录颜色，包括当前章节高亮。 */
-.cs-outline-label :is(strong, b, em, i, mark, code) {
-  color: inherit !important;
+.cs-outline-root .cs-outline-panel .cs-outline-heading .cs-outline-label :is(strong, b, em, i, mark, code) {
+  color: inherit;
 }
 
-.cs-outline-label mjx-container[display="true"] {
+.cs-outline-root .cs-outline-panel .cs-outline-heading .cs-outline-label .MathJax[display="true"] {
   display: inline-block;
 }
 

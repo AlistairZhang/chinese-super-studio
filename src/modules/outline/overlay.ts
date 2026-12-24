@@ -20,6 +20,10 @@ import {
 const RENDER_BATCH = 8;
 const GAP = 16;
 
+interface WindowWithResizeObserver extends Window {
+  ResizeObserver: typeof ResizeObserver;
+}
+
 export class OutlineOverlay extends Component {
   private readonly doc: Document;
   private readonly win: Window;
@@ -73,7 +77,7 @@ export class OutlineOverlay extends Component {
 
     const widths = new WeakMap<Element, number>();
     // 使用窗格所在窗口的 ResizeObserver，兼容弹出窗口。
-    const Observer = (this.win as Window & typeof globalThis).ResizeObserver;
+    const Observer = (this.win as WindowWithResizeObserver).ResizeObserver;
     const resize = new Observer((records: ResizeObserverEntry[]) => {
       let reflow = false;
       for (const record of records) {
@@ -124,7 +128,7 @@ export class OutlineOverlay extends Component {
             "data-line": String(entry.line),
           },
         });
-        row.style.setProperty("--cs-outline-depth", String(entry.depth));
+        row.setCssProps({ "--cs-outline-depth": String(entry.depth) });
         row.createSpan({ cls: "cs-outline-label", text: entry.text });
         return row;
       });
@@ -157,8 +161,7 @@ export class OutlineOverlay extends Component {
         const row = this.rows[start + offset];
         const label = row?.querySelector(".cs-outline-label");
         if (!label) return;
-        const rendered = this.doc.createElement("span");
-        rendered.className = "cs-outline-label";
+        const rendered = createSpan({ cls: "cs-outline-label" });
         try {
           // 开头加一个零宽连接符，避免“1. 标题”之类被渲染成有序列表，渲染后再去掉。
           await MarkdownRenderer.render(this.outline.app, `\u2060${entry.text}`, rendered, file.path, component);
@@ -166,7 +169,7 @@ export class OutlineOverlay extends Component {
           if (firstText?.data.startsWith("\u2060")) firstText.deleteData(0, 1);
           // 目录项本身负责跳转，标题中的链接不能再产生第二个点击行为。
           rendered.querySelectorAll("a").forEach((anchor) => {
-            const span = this.doc.createElement("span");
+            const span = createSpan();
             span.append(...Array.from(anchor.childNodes));
             anchor.replaceWith(span);
           });
@@ -191,22 +194,24 @@ export class OutlineOverlay extends Component {
     }
 
     // 先测量主题原本的页面位置，不能从已经收窄的页面推算原始留白，否则反复缩放会漂移。
-    this.host.style.setProperty("--cs-outline-inset", "0px");
+    this.host.setCssProps({ "--cs-outline-inset": "0px" });
     this.host.removeClass("cs-outline-reflow");
     const hostBounds = this.host.getBoundingClientRect();
     const bodyLeft = body.getBoundingClientRect().left - hostBounds.left;
     const padding = parseFloat(this.win.getComputedStyle(scroller).paddingLeft) || 0;
-    this.host.style.setProperty("--cs-outline-base-padding", `${padding}px`);
+    this.host.setCssProps({ "--cs-outline-base-padding": `${padding}px` });
 
     const maxWidth = Math.min(this.outline.settings.maxWidth, hostBounds.width * 0.38);
-    this.root.style.setProperty("--cs-outline-min-width", `${Math.min(120, maxWidth)}px`);
-    this.root.style.setProperty("--cs-outline-max-width", `${maxWidth}px`);
+    this.root.setCssProps({
+      "--cs-outline-min-width": `${Math.min(120, maxWidth)}px`,
+      "--cs-outline-max-width": `${maxWidth}px`,
+    });
     const preferredWidth = this.root.getBoundingClientRect().width;
     const width = outlinePanelWidth(preferredWidth, bodyLeft - GAP);
-    this.root.style.setProperty("--cs-outline-max-width", `${width}px`);
+    this.root.setCssProps({ "--cs-outline-max-width": `${width}px` });
 
     const inset = outlineInset(width + GAP, bodyLeft, padding);
-    this.host.style.setProperty("--cs-outline-inset", `${inset}px`);
+    this.host.setCssProps({ "--cs-outline-inset": `${inset}px` });
     this.host.toggleClass("cs-outline-reflow", inset > 0);
   }
 
@@ -216,7 +221,7 @@ export class OutlineOverlay extends Component {
       : this.host.querySelector(".markdown-source-view .cm-scroller");
     if (!area || !area.getBoundingClientRect().height) return;
     const top = Math.max(0, area.getBoundingClientRect().top - this.host.getBoundingClientRect().top);
-    this.root.style.setProperty("--cs-outline-top", `${top}px`);
+    this.root.setCssProps({ "--cs-outline-top": `${top}px` });
   }
 
   private navigate(index: number): void {
@@ -332,7 +337,9 @@ export class OutlineOverlay extends Component {
     if (this.frame !== null) this.win.cancelAnimationFrame(this.frame);
     this.root?.remove();
     this.host.removeClass("cs-outline-host", "cs-outline-reflow");
-    this.host.style.removeProperty("--cs-outline-inset");
-    this.host.style.removeProperty("--cs-outline-base-padding");
+    this.host.setCssProps({
+      "--cs-outline-inset": "",
+      "--cs-outline-base-padding": "",
+    });
   }
 }

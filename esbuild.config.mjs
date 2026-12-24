@@ -1,6 +1,6 @@
 import esbuild from "esbuild";
+import { builtinModules } from "node:module";
 import process from "process";
-import builtins from "builtin-modules";
 
 const banner = `/*
 Chinese Super Studio
@@ -10,6 +10,9 @@ https://github.com/AlistairZhang/chinese-super-studio
 `;
 
 const prod = process.argv[2] === "production";
+const nodeBuiltins = builtinModules.flatMap((mod) =>
+  mod.startsWith("node:") ? [mod, mod.slice(5)] : [mod, `node:${mod}`],
+);
 
 const context = await esbuild.context({
   banner: { js: banner },
@@ -29,7 +32,7 @@ const context = await esbuild.context({
     "@lezer/common",
     "@lezer/highlight",
     "@lezer/lr",
-    ...builtins,
+    ...nodeBuiltins,
   ],
   format: "cjs",
   target: "es2020",

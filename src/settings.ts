@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
+import { App, PluginSettingTab, SettingDefinitionItem } from "obsidian";
 import type ChineseSuperStudioPlugin from "./main";
 import {
   DEFAULT_TIME_COLOR,
@@ -95,133 +95,169 @@ export class StudioSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
-  display(): void {
-    const { containerEl } = this;
-    containerEl.empty();
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return [
+      {
+        type: "group",
+        id: "outline",
+        heading: "浮动目录",
+        items: [
+          {
+            name: "启用浮动目录",
+            desc: "在每篇笔记左侧常驻显示飞书风格的分级目录：点击标题即可跳转，滚动时自动高亮当前章节，标题中的公式、加粗和行内代码会正常渲染。目录始终显示，无需手动展开。",
+            control: {
+              type: "toggle",
+              key: "modules.outline",
+              defaultValue: DEFAULT_SETTINGS.modules.outline,
+            },
+          },
+          {
+            name: "目录最大宽度",
+            desc: "目录最多占用的宽度（像素），同时不会超过文档窗格宽度的 38%。左侧留白不足时，正文会自动右移让出空间，不会被目录遮挡。",
+            visible: () => this.plugin.settings.modules.outline,
+            control: {
+              type: "slider",
+              key: "outline.maxWidth",
+              min: 160,
+              max: 400,
+              step: 10,
+              defaultValue: DEFAULT_SETTINGS.outline.maxWidth,
+            },
+          },
+          {
+            name: "显示笔记名",
+            desc: "在目录顶部显示当前笔记的文件名。",
+            visible: () => this.plugin.settings.modules.outline,
+            control: {
+              type: "toggle",
+              key: "outline.showTitle",
+              defaultValue: DEFAULT_SETTINGS.outline.showTitle,
+            },
+          },
+        ],
+      },
+      {
+        type: "group",
+        id: "time-marker",
+        heading: "插入时间",
+        items: [
+          {
+            name: "启用右键插入时间",
+            desc: "在编辑器右键菜单中显示「插入时间」，展开二级菜单后可在光标处插入当前日期（如 2026年12月24日）或日期与时间（如 2026年12月24日23:00）。",
+            control: {
+              type: "toggle",
+              key: "modules.timeMarker",
+              defaultValue: DEFAULT_SETTINGS.modules.timeMarker,
+            },
+          },
+          {
+            name: "右键菜单位置",
+            desc: "调整「插入时间」在编辑器右键菜单中的显示位置，修改后立即生效。",
+            visible: () => this.plugin.settings.modules.timeMarker,
+            control: {
+              type: "dropdown",
+              key: "timeMarker.menuPosition",
+              options: TIME_MENU_POSITION_LABELS,
+              defaultValue: DEFAULT_SETTINGS.timeMarker.menuPosition,
+            },
+          },
+          {
+            name: "为时间添加文字颜色",
+            desc: '开启后使用 <font color="..."> 标签包裹插入的时间，方便在正文中醒目标记。',
+            visible: () => this.plugin.settings.modules.timeMarker,
+            control: {
+              type: "toggle",
+              key: "timeMarker.enableColor",
+              defaultValue: DEFAULT_SETTINGS.timeMarker.enableColor,
+            },
+          },
+          {
+            name: "文字颜色",
+            desc: "设置插入时间的文字颜色（默认红色 #ff0000）。",
+            visible: () =>
+              this.plugin.settings.modules.timeMarker &&
+              this.plugin.settings.timeMarker.enableColor,
+            control: {
+              type: "color",
+              key: "timeMarker.color",
+              defaultValue: DEFAULT_SETTINGS.timeMarker.color,
+            },
+          },
+          {
+            name: "插入后自动换行",
+            desc: "在插入的时间后面自动添加一个换行符，光标移至下一行，方便直接继续书写。",
+            visible: () => this.plugin.settings.modules.timeMarker,
+            control: {
+              type: "toggle",
+              key: "timeMarker.addNewlineAfter",
+              defaultValue: DEFAULT_SETTINGS.timeMarker.addNewlineAfter,
+            },
+          },
+        ],
+      },
+    ];
+  }
 
-    containerEl.createEl("p", {
-      cls: "setting-item-description",
-      text: "面向中文写作的一站式工具箱。每个功能模块都可以单独开关，关闭后不会占用任何资源，也不会修改你的笔记文件。",
-    });
-
-    // ───────── 浮动目录 ─────────
-    new Setting(containerEl).setName("浮动目录").setHeading();
-
-    new Setting(containerEl)
-      .setName("启用浮动目录")
-      .setDesc("在每篇笔记左侧常驻显示飞书风格的分级目录：点击标题即可跳转，滚动时自动高亮当前章节，标题中的公式、加粗和行内代码会正常渲染。目录始终显示，无需手动展开。")
-      .addToggle((toggle) => toggle
-        .setValue(this.plugin.settings.modules.outline)
-        .onChange(async (value) => {
-          await this.plugin.setModuleEnabled("outline", value);
-          this.display();
-        }));
-
-    if (this.plugin.settings.modules.outline) {
-      new Setting(containerEl)
-        .setName("目录最大宽度")
-        .setDesc("目录最多占用的宽度（像素），同时不会超过文档窗格宽度的 38%。左侧留白不足时，正文会自动右移让出空间，不会被目录遮挡。")
-        .addSlider((slider) => slider
-          .setLimits(160, 400, 10)
-          .setValue(this.plugin.settings.outline.maxWidth)
-          .setDynamicTooltip()
-          .onChange(async (value) => {
-            this.plugin.settings.outline.maxWidth = value;
-            await this.plugin.saveSettings();
-          }))
-        .addExtraButton((button) => button
-          .setIcon("reset")
-          .setTooltip("恢复默认值")
-          .onClick(async () => {
-            this.plugin.settings.outline.maxWidth = DEFAULT_SETTINGS.outline.maxWidth;
-            await this.plugin.saveSettings();
-            this.display();
-          }));
-
-      new Setting(containerEl)
-        .setName("显示笔记名")
-        .setDesc("在目录顶部显示当前笔记的文件名。")
-        .addToggle((toggle) => toggle
-          .setValue(this.plugin.settings.outline.showTitle)
-          .onChange(async (value) => {
-            this.plugin.settings.outline.showTitle = value;
-            await this.plugin.saveSettings();
-          }));
+  getControlValue(key: string): unknown {
+    switch (key) {
+      case "modules.outline":
+        return this.plugin.settings.modules.outline;
+      case "outline.maxWidth":
+        return this.plugin.settings.outline.maxWidth;
+      case "outline.showTitle":
+        return this.plugin.settings.outline.showTitle;
+      case "modules.timeMarker":
+        return this.plugin.settings.modules.timeMarker;
+      case "timeMarker.menuPosition":
+        return this.plugin.settings.timeMarker.menuPosition;
+      case "timeMarker.enableColor":
+        return this.plugin.settings.timeMarker.enableColor;
+      case "timeMarker.color":
+        return this.plugin.settings.timeMarker.color;
+      case "timeMarker.addNewlineAfter":
+        return this.plugin.settings.timeMarker.addNewlineAfter;
+      default:
+        return undefined;
     }
+  }
 
-    // ───────── 插入时间 ─────────
-    new Setting(containerEl).setName("插入时间").setHeading();
-
-    new Setting(containerEl)
-      .setName("启用右键插入时间")
-      .setDesc("在编辑器右键菜单中显示「插入时间」，展开二级菜单后可在光标处插入当前日期（如 2026年12月24日）或日期与时间（如 2026年12月24日23:00）。")
-      .addToggle((toggle) => toggle
-        .setValue(this.plugin.settings.modules.timeMarker)
-        .onChange(async (value) => {
-          await this.plugin.setModuleEnabled("timeMarker", value);
-          this.display();
-        }));
-
-    if (this.plugin.settings.modules.timeMarker) {
-      new Setting(containerEl)
-        .setName("右键菜单位置")
-        .setDesc("调整「插入时间」在编辑器右键菜单中的显示位置，修改后立即生效。")
-        .addDropdown((dropdown) => {
-          (Object.keys(TIME_MENU_POSITION_LABELS) as TimeMenuPosition[]).forEach((key) => {
-            dropdown.addOption(key, TIME_MENU_POSITION_LABELS[key]);
-          });
-          dropdown
-            .setValue(this.plugin.settings.timeMarker.menuPosition)
-            .onChange(async (value) => {
-              this.plugin.settings.timeMarker.menuPosition = normalizeMenuPosition(value);
-              await this.plugin.saveSettings();
-            });
-        });
-
-      new Setting(containerEl)
-        .setName("为时间添加文字颜色")
-        .setDesc("开启后使用 <font color=\"...\"> 标签包裹插入的时间，方便在正文中醒目标记。")
-        .addToggle((toggle) => toggle
-          .setValue(this.plugin.settings.timeMarker.enableColor)
-          .onChange(async (value) => {
-            this.plugin.settings.timeMarker.enableColor = value;
-            await this.plugin.saveSettings();
-            this.display();
-          }));
-
-      if (this.plugin.settings.timeMarker.enableColor) {
-        const colorSetting = new Setting(containerEl)
-          .setName("文字颜色")
-          .setDesc(`当前色值：${this.plugin.settings.timeMarker.color}（默认红色 #ff0000）。`);
-
-        colorSetting
-          .addColorPicker((picker) => picker
-            .setValue(this.plugin.settings.timeMarker.color)
-            .onChange(async (value) => {
-              const normalized = normalizeHexColor(value);
-              this.plugin.settings.timeMarker.color = normalized;
-              colorSetting.setDesc(`当前色值：${normalized}（默认红色 #ff0000）。`);
-              await this.plugin.saveSettings();
-            }))
-          .addExtraButton((button) => button
-            .setIcon("reset")
-            .setTooltip("恢复默认红色")
-            .onClick(async () => {
-              this.plugin.settings.timeMarker.color = DEFAULT_TIME_COLOR;
-              await this.plugin.saveSettings();
-              this.display();
-            }));
-      }
-
-      new Setting(containerEl)
-        .setName("插入后自动换行")
-        .setDesc("在插入的时间后面自动添加一个换行符，光标移至下一行，方便直接继续书写。")
-        .addToggle((toggle) => toggle
-          .setValue(this.plugin.settings.timeMarker.addNewlineAfter)
-          .onChange(async (value) => {
-            this.plugin.settings.timeMarker.addNewlineAfter = value;
-            await this.plugin.saveSettings();
-          }));
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    switch (key) {
+      case "modules.outline":
+        await this.plugin.setModuleEnabled("outline", Boolean(value));
+        this.update();
+        break;
+      case "outline.maxWidth":
+        if (typeof value === "number" && Number.isFinite(value)) {
+          this.plugin.settings.outline.maxWidth = value;
+          await this.plugin.saveSettings();
+        }
+        break;
+      case "outline.showTitle":
+        this.plugin.settings.outline.showTitle = Boolean(value);
+        await this.plugin.saveSettings();
+        break;
+      case "modules.timeMarker":
+        await this.plugin.setModuleEnabled("timeMarker", Boolean(value));
+        this.update();
+        break;
+      case "timeMarker.menuPosition":
+        this.plugin.settings.timeMarker.menuPosition = normalizeMenuPosition(value);
+        await this.plugin.saveSettings();
+        break;
+      case "timeMarker.enableColor":
+        this.plugin.settings.timeMarker.enableColor = Boolean(value);
+        await this.plugin.saveSettings();
+        this.update();
+        break;
+      case "timeMarker.color":
+        this.plugin.settings.timeMarker.color = normalizeHexColor(value);
+        await this.plugin.saveSettings();
+        break;
+      case "timeMarker.addNewlineAfter":
+        this.plugin.settings.timeMarker.addNewlineAfter = Boolean(value);
+        await this.plugin.saveSettings();
+        break;
     }
   }
 }
