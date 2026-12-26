@@ -24,6 +24,8 @@
   --cs-outline-text: #595f68;
   --cs-outline-active: #1456f0;
   --cs-outline-hover: #f5f6f7;
+  --cs-outline-padding: 20px;
+  --cs-outline-indent: 14px;
   position: absolute;
   inset-block-start: var(--cs-outline-top, 0px);
   inset-inline-start: 0;
@@ -76,7 +78,7 @@
 }
 
 .cs-outline-title {
-  margin: 0 20px 6px;
+  margin: 0 var(--cs-outline-padding) 6px;
   contain: inline-size;
   flex-shrink: 0;
   font-size: 14px;
@@ -107,7 +109,8 @@
   width: 100%;
   min-height: 30px;
   height: auto;
-  padding: 4px 20px 4px calc(20px + var(--cs-outline-depth, 0) * 14px);
+  padding: 4px var(--cs-outline-padding);
+  padding-inline-start: calc(var(--cs-outline-padding) + var(--cs-outline-depth, 0) * var(--cs-outline-indent));
   margin: 0;
   border-radius: 0;
   font-size: 14px;
@@ -131,6 +134,47 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* 窄窗格换行时，左右边距和五级缩进合计最多占目录宽度的一半。 */
+.cs-outline-root.cs-outline-wrap {
+  --cs-outline-padding: min(20px, var(--cs-outline-max-width, 300px) * 0.1);
+  --cs-outline-indent: min(14px, var(--cs-outline-max-width, 300px) * 0.06);
+}
+
+.cs-outline-root.cs-outline-wrap :is(.cs-outline-label, .cs-outline-title) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+.cs-outline-root.cs-outline-wrap .cs-outline-label code {
+  white-space: pre-wrap;
+}
+
+/* 无法断行的长分式可单独横向滚动，不撑宽整条目录。 */
+.cs-outline-root.cs-outline-wrap .cs-outline-label .math {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  overflow: auto hidden;
+}
+
+/* 按当前窗格的高度限制笔记名，给下方的章节列表留出空间。 */
+.cs-outline-root.cs-outline-wrap .cs-outline-panel {
+  height: 100%;
+  pointer-events: none;
+}
+
+.cs-outline-root.cs-outline-wrap .cs-outline-title {
+  max-height: 30%;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+.cs-outline-root.cs-outline-wrap .cs-outline-list {
+  flex: 0 1 auto;
+  pointer-events: auto;
 }
 
 .cs-outline-root .cs-outline-panel .cs-outline-heading .cs-outline-label :is(p, h1, h2, h3, h4, h5, h6) {
@@ -159,4 +203,207 @@
 .cs-outline-empty {
   padding: 4px 20px;
   color: var(--cs-outline-text);
+}
+
+/* 左下角日历固定在窗格底部，超长目录在上方单独滚动。 */
+.cs-outline-root.cs-with-calendar {
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-outline-root.cs-with-calendar .cs-outline-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  pointer-events: none;
+}
+
+.cs-outline-root.cs-with-calendar .cs-outline-list {
+  flex: 0 1 auto;
+  pointer-events: auto;
+}
+
+.cs-outline-root .cs-calendar {
+  --cs-diary-bg: #d9f2e2;
+  --cs-diary-text: #246044;
+  --cs-pending-bg: #fbe0df;
+  --cs-pending-text: #973d3a;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  container-type: inline-size;
+  max-height: max(58%, min(200px, 70%));
+  margin: 0 min(12px, var(--cs-outline-max-width, 300px) * 0.06) 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--background-modifier-border);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-normal);
+}
+
+.theme-dark .cs-outline-root .cs-calendar {
+  --cs-diary-bg: #28493a;
+  --cs-diary-text: #b5eacf;
+  --cs-pending-bg: #572f34;
+  --cs-pending-text: #ffc2bd;
+}
+
+.cs-calendar-header,
+.cs-calendar-nav {
+  display: flex;
+  align-items: center;
+}
+
+.cs-calendar-header {
+  justify-content: space-between;
+  padding-inline-start: 4px;
+  margin-bottom: 5px;
+}
+
+.cs-calendar-month {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cs-calendar-week,
+.cs-calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.cs-calendar-week {
+  margin-bottom: 4px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 20px;
+  color: var(--text-muted);
+}
+
+/* 分屏时先压缩行高，让六周尽量在同一屏显示。 */
+.cs-calendar-days {
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  min-height: 114px;
+}
+
+.cs-outline-root .cs-calendar-day {
+  max-height: 100%;
+  align-self: center;
+}
+
+.cs-outline-root .cs-calendar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+  height: clamp(21px, 13cqi, 31px);
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cs-outline-root .cs-calendar-nav button {
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
+}
+
+.cs-calendar-nav svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cs-outline-root .cs-calendar-nav button:hover,
+.cs-outline-root .cs-calendar-day[data-state="empty"]:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.cs-outline-root .cs-calendar-day.is-outside {
+  color: var(--text-faint);
+}
+
+.cs-outline-root .cs-calendar-day[data-state="journal"] {
+  background-color: var(--cs-diary-bg);
+  color: var(--cs-diary-text);
+}
+
+.cs-outline-root .cs-calendar-day[data-state="pending"] {
+  background-color: var(--cs-pending-bg);
+  color: var(--cs-pending-text);
+}
+
+.cs-outline-root .cs-calendar-day.is-open-note {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cs-outline-root .cs-calendar-day[aria-current="date"] {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-weight: 600;
+}
+
+.cs-outline-root .cs-calendar-day:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+@container (width < 175px) {
+  .cs-calendar-month,
+  .cs-outline-root .cs-calendar button {
+    font-size: 12px;
+  }
+
+  .cs-calendar-header {
+    padding: 0;
+  }
+
+  .cs-outline-root .cs-calendar-nav button {
+    width: 20px;
+  }
+
+  .cs-calendar-days,
+  .cs-calendar-week {
+    gap: 1px;
+  }
+}
+
+@container (width < 132px) {
+  .cs-calendar-header {
+    flex-direction: column;
+    margin-bottom: 0;
+  }
+
+  .cs-outline-root .cs-calendar button,
+  .cs-calendar-week {
+    font-size: 10px;
+  }
+}
+
+/* 邮箱地址保持正文样式，允许选中和复制。 */
+.markdown-source-view.mod-cm6 .cm-editor.cs-plain-emails .cs-email-text,
+.markdown-source-view.mod-cm6 .cm-editor.cs-plain-emails .cs-email-text :is(.cm-url, .cm-link, .cm-underline, .external-link),
+.cm-editor.cs-plain-emails a[href^="mailto:" i] {
+  color: inherit;
+  text-decoration: none;
+  cursor: text;
+  user-select: text;
+  -webkit-user-drag: none;
+}
+
+.cm-editor.cs-plain-emails .cm-line .cs-email-text .external-link,
+.cm-editor.cs-plain-emails a[href^="mailto:" i] {
+  background-image: none;
+  padding-inline-end: 0;
 }

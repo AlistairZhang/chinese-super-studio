@@ -26,8 +26,19 @@ export class OutlineModule extends Component {
     this.registerEvent(workspace.on("layout-change", () => this.scheduleRefresh()));
     this.registerEvent(workspace.on("active-leaf-change", () => this.scheduleRefresh()));
     this.registerEvent(workspace.on("file-open", () => this.scheduleRefresh()));
-    this.registerEvent(vault.on("rename", () => this.scheduleRefresh()));
+    const updateDay = (path: string) => {
+      if (!this.settings.showCalendar || !path.endsWith(".md")) return;
+      for (const overlay of this.overlays.values()) overlay.calendarFileChanged(path);
+    };
+    this.registerEvent(vault.on("create", (file) => updateDay(file.path)));
+    this.registerEvent(vault.on("delete", (file) => updateDay(file.path)));
+    this.registerEvent(vault.on("rename", (file, oldPath) => {
+      updateDay(oldPath);
+      updateDay(file.path);
+      this.scheduleRefresh();
+    }));
     this.registerEvent(metadataCache.on("changed", (file) => {
+      updateDay(file.path);
       for (const [view, overlay] of this.overlays) {
         if (view.file?.path === file.path) overlay.refresh();
       }

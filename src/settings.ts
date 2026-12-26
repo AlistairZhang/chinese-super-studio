@@ -1,5 +1,6 @@
 import { App, PluginSettingTab, SettingDefinitionItem } from "obsidian";
 import type ChineseSuperStudioPlugin from "./main";
+import { TitleOverflow, normalizeTitleOverflow } from "./modules/outline/core";
 import {
   DEFAULT_TIME_COLOR,
   TimeMenuPosition,
@@ -10,8 +11,12 @@ import {
 export interface OutlineSettings {
   /** 目录最大宽度（像素），同时不超过窗格宽度的 38%。 */
   maxWidth: number;
+  /** 目录标题和笔记名超出可用宽度时的显示方式。 */
+  titleOverflow: TitleOverflow;
   /** 是否在目录顶部显示笔记名。 */
   showTitle: boolean;
+  showCalendar: boolean;
+  confirmNewDiary: boolean;
 }
 
 export interface TimeMarkerSettings {
@@ -28,6 +33,7 @@ export interface TimeMarkerSettings {
 export interface ModuleToggles {
   outline: boolean;
   timeMarker: boolean;
+  plainEmail: boolean;
 }
 
 export type ModuleId = keyof ModuleToggles;
@@ -42,10 +48,14 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   modules: {
     outline: true,
     timeMarker: true,
+    plainEmail: true,
   },
   outline: {
     maxWidth: 300,
+    titleOverflow: "ellipsis",
     showTitle: true,
+    showCalendar: true,
+    confirmNewDiary: true,
   },
   timeMarker: {
     menuPosition: "top",
@@ -68,7 +78,11 @@ export function mergeSettings(saved: unknown): StudioSettings {
   const savedTimeMarker = data.timeMarker as Partial<TimeMarkerSettings> | undefined;
   return {
     modules: { ...DEFAULT_SETTINGS.modules, ...(data.modules ?? {}) },
-    outline: { ...DEFAULT_SETTINGS.outline, ...(data.outline ?? {}) },
+    outline: {
+      ...DEFAULT_SETTINGS.outline,
+      ...(data.outline ?? {}),
+      titleOverflow: normalizeTitleOverflow(data.outline?.titleOverflow),
+    },
     timeMarker: {
       menuPosition: normalizeMenuPosition(
         savedTimeMarker?.menuPosition,
@@ -125,6 +139,20 @@ export class StudioSettingTab extends PluginSettingTab {
             },
           },
           {
+            name: "长标题显示方式",
+            desc: "适用于目录中的各级标题和顶部的笔记名。",
+            visible: () => this.plugin.settings.modules.outline,
+            control: {
+              type: "dropdown",
+              key: "outline.titleOverflow",
+              options: {
+                ellipsis: "单行省略（…）",
+                wrap: "换行显示完整标题",
+              },
+              defaultValue: DEFAULT_SETTINGS.outline.titleOverflow,
+            },
+          },
+          {
             name: "显示笔记名",
             desc: "在目录顶部显示当前笔记的文件名。",
             visible: () => this.plugin.settings.modules.outline,
@@ -132,6 +160,26 @@ export class StudioSettingTab extends PluginSettingTab {
               type: "toggle",
               key: "outline.showTitle",
               defaultValue: DEFAULT_SETTINGS.outline.showTitle,
+            },
+          },
+          {
+            name: "显示日记日历",
+            desc: "在目录下方显示月历。淡绿色表示已有日记，淡红色表示日记里还有未完成的待办。请启用「日记」核心插件。",
+            visible: () => this.plugin.settings.modules.outline,
+            control: {
+              type: "toggle",
+              key: "outline.showCalendar",
+              defaultValue: DEFAULT_SETTINGS.outline.showCalendar,
+            },
+          },
+          {
+            name: "新建日记前确认",
+            desc: "关闭后，点击没有日记的日期会直接新建并打开日记。",
+            visible: () => this.plugin.settings.modules.outline && this.plugin.settings.outline.showCalendar,
+            control: {
+              type: "toggle",
+              key: "outline.confirmNewDiary",
+              defaultValue: DEFAULT_SETTINGS.outline.confirmNewDiary,
             },
           },
         ],
@@ -195,17 +243,41 @@ export class StudioSettingTab extends PluginSettingTab {
           },
         ],
       },
+      {
+        type: "group",
+        id: "plain-email",
+        heading: "邮箱地址",
+        items: [
+          {
+            name: "邮箱地址仅显示为文本",
+            desc: "邮箱地址和邮件链接可以选中和复制。即使按住 Command 或 Ctrl 点击，也不会打开邮件应用。笔记原文保持不变。",
+            control: {
+              type: "toggle",
+              key: "modules.plainEmail",
+              defaultValue: DEFAULT_SETTINGS.modules.plainEmail,
+            },
+          },
+        ],
+      },
     ];
   }
 
   getControlValue(key: string): unknown {
     switch (key) {
+      case "modules.plainEmail":
+        return this.plugin.settings.modules.plainEmail;
       case "modules.outline":
         return this.plugin.settings.modules.outline;
       case "outline.maxWidth":
         return this.plugin.settings.outline.maxWidth;
+      case "outline.titleOverflow":
+        return this.plugin.settings.outline.titleOverflow;
       case "outline.showTitle":
         return this.plugin.settings.outline.showTitle;
+      case "outline.showCalendar":
+        return this.plugin.settings.outline.showCalendar;
+      case "outline.confirmNewDiary":
+        return this.plugin.settings.outline.confirmNewDiary;
       case "modules.timeMarker":
         return this.plugin.settings.modules.timeMarker;
       case "timeMarker.menuPosition":
@@ -223,6 +295,9 @@ export class StudioSettingTab extends PluginSettingTab {
 
   async setControlValue(key: string, value: unknown): Promise<void> {
     switch (key) {
+      case "modules.plainEmail":
+        await this.plugin.setModuleEnabled("plainEmail", Boolean(value));
+        break;
       case "modules.outline":
         await this.plugin.setModuleEnabled("outline", Boolean(value));
         this.update();
@@ -233,8 +308,21 @@ export class StudioSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         }
         break;
+      case "outline.titleOverflow":
+        this.plugin.settings.outline.titleOverflow = normalizeTitleOverflow(value);
+        await this.plugin.saveSettings();
+        break;
       case "outline.showTitle":
         this.plugin.settings.outline.showTitle = Boolean(value);
+        await this.plugin.saveSettings();
+        break;
+      case "outline.showCalendar":
+        this.plugin.settings.outline.showCalendar = Boolean(value);
+        await this.plugin.saveSettings();
+        this.update();
+        break;
+      case "outline.confirmNewDiary":
+        this.plugin.settings.outline.confirmNewDiary = Boolean(value);
         await this.plugin.saveSettings();
         break;
       case "modules.timeMarker":

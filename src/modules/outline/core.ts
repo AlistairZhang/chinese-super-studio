@@ -3,6 +3,13 @@
  * 移植自 lzjin426/obsidian-feishu-outline（MIT 许可，Copyright (c) 2026 Fullstop）。
  */
 
+export type TitleOverflow = "ellipsis" | "wrap";
+
+/** 未设置或配置无效时沿用单行省略。 */
+export function normalizeTitleOverflow(value: unknown): TitleOverflow {
+  return value === "wrap" ? "wrap" : "ellipsis";
+}
+
 export interface HeadingLike {
   heading?: unknown;
   level?: unknown;

@@ -7,6 +7,7 @@
  */
 
 import { Component, MarkdownRenderer, MarkdownView } from "obsidian";
+import { DiaryCalendar } from "../calendar/view";
 import type { OutlineModule } from "./index";
 import {
   OutlineEntry,
@@ -33,6 +34,7 @@ export class OutlineOverlay extends Component {
   private panel!: HTMLElement;
   private title!: HTMLElement;
   private list!: HTMLElement;
+  private calendar: DiaryCalendar | null = null;
   private resizeObserver: ResizeObserver | null = null;
 
   private entries: OutlineEntry[] = [];
@@ -63,7 +65,7 @@ export class OutlineOverlay extends Component {
     this.list = this.panel.createDiv({ cls: "cs-outline-list" });
     this.applySettings();
 
-    this.registerDomEvent(this.root, "keydown", (e) => this.onKeyDown(e));
+    this.registerDomEvent(this.panel, "keydown", (e) => this.onKeyDown(e));
     this.registerDomEvent(this.list, "click", (e) => {
       const row = (e.target as HTMLElement | null)?.closest?.("button.cs-outline-heading") as HTMLElement | null;
       if (!row || !this.list.contains(row)) return;
@@ -94,16 +96,34 @@ export class OutlineOverlay extends Component {
     this.refresh();
   }
 
-  /** 设置变更后调用：更新标题显示与宽度上限，并重新布局。 */
+  /** 设置变更后重新布局，无需重新渲染标题中的 Markdown。 */
   applySettings(): void {
-    const { showTitle } = this.outline.settings;
+    const { showTitle, titleOverflow, showCalendar } = this.outline.settings;
     this.title.toggleClass("cs-outline-hidden", !showTitle);
+    this.root.toggleClass("cs-with-calendar", showCalendar);
+    if (showCalendar && !this.calendar) {
+      this.calendar = this.addChild(new DiaryCalendar(this.outline, this.view, this.root));
+    } else if (!showCalendar && this.calendar) {
+      this.removeChild(this.calendar);
+      this.calendar = null;
+    }
+    const wrap = titleOverflow === "wrap";
+    if (this.root.hasClass("cs-outline-wrap") !== wrap) {
+      this.root.toggleClass("cs-outline-wrap", wrap);
+      // 行高改变后，下一帧重新定位当前章节，避免高亮项移出可视区。
+      this.setActive(-1);
+    }
     this.scheduleFrame(true);
+  }
+
+  calendarFileChanged(path: string): void {
+    this.calendar?.fileChanged(path);
   }
 
   refresh(): void {
     const file = this.view.file;
     if (this.destroyed || !file) return;
+    this.calendar?.refresh();
     const entries = outlineEntries(this.outline.app.metadataCache.getFileCache(file)?.headings, this.view.data);
     const signature = outlineSignature(file.path, entries);
     this.title.setText(file.basename);
@@ -203,7 +223,7 @@ export class OutlineOverlay extends Component {
 
     const maxWidth = Math.min(this.outline.settings.maxWidth, hostBounds.width * 0.38);
     this.root.setCssProps({
-      "--cs-outline-min-width": `${Math.min(120, maxWidth)}px`,
+      "--cs-outline-min-width": `${Math.min(this.calendar ? 220 : 120, maxWidth)}px`,
       "--cs-outline-max-width": `${maxWidth}px`,
     });
     const preferredWidth = this.root.getBoundingClientRect().width;
@@ -298,8 +318,11 @@ export class OutlineOverlay extends Component {
     // 让当前章节始终出现在目录可视范围内。
     const rowBounds = row.getBoundingClientRect();
     const bounds = this.list.getBoundingClientRect();
-    if (rowBounds.top < bounds.top) this.list.scrollTop -= bounds.top - rowBounds.top;
-    else if (rowBounds.bottom > bounds.bottom) this.list.scrollTop += rowBounds.bottom - bounds.bottom;
+    if (rowBounds.top < bounds.top || rowBounds.height > bounds.height) {
+      this.list.scrollTop += rowBounds.top - bounds.top;
+    } else if (rowBounds.bottom > bounds.bottom) {
+      this.list.scrollTop += rowBounds.bottom - bounds.bottom;
+    }
   }
 
   scheduleFrame(reflow = false): void {

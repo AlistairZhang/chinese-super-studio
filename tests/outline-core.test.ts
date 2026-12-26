@@ -6,6 +6,17 @@ import * as plugin from "../src/modules/outline/core.ts";
 const entries = (input, source) => JSON.parse(JSON.stringify(plugin.outlineEntries(input, source)));
 const heading = (text, level, line) => ({ heading: text, level, position: { start: { line } } });
 
+test('outline retains the selected title overflow mode', () => {
+  assert.equal(plugin.normalizeTitleOverflow('wrap'), 'wrap');
+  assert.equal(plugin.normalizeTitleOverflow('ellipsis'), 'ellipsis');
+});
+
+test('old or invalid settings keep single-line ellipsis', () => {
+  for (const value of [undefined, null, '', true, 'other']) {
+    assert.equal(plugin.normalizeTitleOverflow(value), 'ellipsis');
+  }
+});
+
 test('missing heading cache produces an empty outline', () => {
   assert.deepEqual(entries(undefined), []);
 });

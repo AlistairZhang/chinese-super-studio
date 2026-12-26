@@ -1,4 +1,6 @@
+import type { Extension } from "@codemirror/state";
 import { Component, Plugin } from "obsidian";
+import { PlainEmailModule } from "./modules/plain-email";
 import { OutlineModule } from "./modules/outline";
 import { TimeMarkerModule } from "./modules/time-marker";
 import { ModuleId, StudioSettings, StudioSettingTab, mergeSettings } from "./settings";
@@ -11,14 +13,17 @@ interface StudioModule extends Component {
 const MODULE_FACTORIES: Record<ModuleId, (plugin: ChineseSuperStudioPlugin) => StudioModule> = {
   outline: (plugin) => new OutlineModule(plugin),
   timeMarker: (plugin) => new TimeMarkerModule(plugin),
+  plainEmail: (plugin) => new PlainEmailModule(plugin),
 };
 
 export default class ChineseSuperStudioPlugin extends Plugin {
   settings!: StudioSettings;
   private readonly modules = new Map<ModuleId, StudioModule>();
+  private readonly editorExtensions: Extension[] = [];
 
   async onload(): Promise<void> {
     await this.loadSettings();
+    this.registerEditorExtension(this.editorExtensions);
     this.addSettingTab(new StudioSettingTab(this.app, this));
     for (const id of Object.keys(MODULE_FACTORIES) as ModuleId[]) {
       if (this.settings.modules[id]) this.startModule(id);
@@ -28,6 +33,16 @@ export default class ChineseSuperStudioPlugin extends Plugin {
   onunload(): void {
     // 模块作为子组件，会随插件一起自动卸载。
     this.modules.clear();
+  }
+
+  /** 注册容器只挂载一次，模块关闭时从容器移除对应扩展。 */
+  attachEditorExtension(extension: Extension): () => void {
+    this.editorExtensions.push(extension);
+    this.app.workspace.updateOptions();
+    return () => {
+      this.editorExtensions.remove(extension);
+      this.app.workspace.updateOptions();
+    };
   }
 
   async setModuleEnabled(id: ModuleId, enabled: boolean): Promise<void> {

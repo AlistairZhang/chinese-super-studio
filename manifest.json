@@ -1,9 +1,9 @@
 {
   "id": "chinese-super-studio",
   "name": "Chinese Super Studio",
-  "version": "0.2.3",
+  "version": "0.4.0",
   "minAppVersion": "1.13.0",
-  "description": "All-in-one toolkit for Chinese writing, with a persistent Feishu-style outline and right-click Chinese date/time insertion.",
+  "description": "Write in Chinese with a floating outline, daily notes calendar, right-click timestamps and plain-text email addresses.",
   "author": "AlistairZhang",
   "authorUrl": "https://github.com/AlistairZhang",
   "isDesktopOnly": true
