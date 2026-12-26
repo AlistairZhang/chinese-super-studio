@@ -1,4 +1,4 @@
-import { Component, Keymap, MarkdownView, Notice, moment, setIcon } from "obsidian";
+import { Component, Keymap, MarkdownView, Notice, moment as obsidianMoment, setIcon } from "obsidian";
 import type { Moment } from "moment";
 import type { OutlineModule } from "../outline";
 import { DailyLocation, dayLabel, dayState, diaryPath, monthDays, pendingCount, targetDay } from "./core";
@@ -10,6 +10,8 @@ interface DayCell {
   button: HTMLButtonElement;
 }
 
+// Obsidian 将 moment 声明为命名空间。补上 Moment.js 的函数签名，运行时仍用宿主提供的实例。
+const moment = obsidianMoment as typeof obsidianMoment & typeof import("moment");
 const weekdays = ["一", "二", "三", "四", "五", "六", "日"];
 
 /** 每个 Markdown 窗格保留独立的月份，日期按钮复用，待办变化只刷新当天。 */
