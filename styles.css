@@ -407,3 +407,25 @@
   background-image: none;
   padding-inline-end: 0;
 }
+
+/* 附件整理预览 */
+.cs-attachment-plan .cs-attachment-scope,
+.cs-attachment-plan .cs-attachment-list {
+  overflow-wrap: anywhere;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.cs-attachment-plan .cs-attachment-list {
+  max-height: 36vh;
+  overflow-y: auto;
+}
+
+.cs-attachment-plan .cs-attachment-list > div {
+  border-top: 1px solid var(--background-modifier-border);
+  padding: var(--size-4-2) 0;
+}
+
+.cs-attachment-plan .cs-attachment-list strong {
+  color: var(--text-normal);
+}

@@ -1,9 +1,9 @@
 {
   "id": "chinese-super-studio",
   "name": "Chinese Super Studio",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "minAppVersion": "1.13.0",
-  "description": "Write in Chinese with a floating outline, daily notes calendar, right-click timestamps and plain-text email addresses.",
+  "description": "Organize attachments and write in Chinese with a floating outline, daily notes calendar, right-click timestamps and plain-text email addresses.",
   "author": "AlistairZhang",
   "authorUrl": "https://github.com/AlistairZhang",
   "isDesktopOnly": true

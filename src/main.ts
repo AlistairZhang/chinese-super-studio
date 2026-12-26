@@ -1,5 +1,6 @@
 import type { Extension } from "@codemirror/state";
 import { Component, Plugin } from "obsidian";
+import { AttachmentModule } from "./modules/attachments";
 import { PlainEmailModule } from "./modules/plain-email";
 import { OutlineModule } from "./modules/outline";
 import { TimeMarkerModule } from "./modules/time-marker";
@@ -11,6 +12,7 @@ interface StudioModule extends Component {
 }
 
 const MODULE_FACTORIES: Record<ModuleId, (plugin: ChineseSuperStudioPlugin) => StudioModule> = {
+  attachments: (plugin) => new AttachmentModule(plugin),
   outline: (plugin) => new OutlineModule(plugin),
   timeMarker: (plugin) => new TimeMarkerModule(plugin),
   plainEmail: (plugin) => new PlainEmailModule(plugin),
@@ -50,6 +52,11 @@ export default class ChineseSuperStudioPlugin extends Plugin {
     if (enabled) this.startModule(id);
     else this.stopModule(id);
     await this.saveData(this.settings);
+  }
+
+  openAttachmentPreview(): void {
+    const module = this.modules.get("attachments");
+    if (module instanceof AttachmentModule) module.openPreview();
   }
 
   private startModule(id: ModuleId): void {

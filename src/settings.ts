@@ -1,4 +1,5 @@
 import { App, PluginSettingTab, SettingDefinitionItem } from "obsidian";
+import { DEFAULT_FOLDER, folderName } from "./modules/attachments/core";
 import type ChineseSuperStudioPlugin from "./main";
 import { TitleOverflow, normalizeTitleOverflow } from "./modules/outline/core";
 import {
@@ -31,6 +32,7 @@ export interface TimeMarkerSettings {
 }
 
 export interface ModuleToggles {
+  attachments: boolean;
   outline: boolean;
   timeMarker: boolean;
   plainEmail: boolean;
@@ -40,12 +42,15 @@ export type ModuleId = keyof ModuleToggles;
 
 export interface StudioSettings {
   modules: ModuleToggles;
+  attachments: { folder: string };
   outline: OutlineSettings;
   timeMarker: TimeMarkerSettings;
 }
 
 export const DEFAULT_SETTINGS: StudioSettings = {
+  attachments: { folder: DEFAULT_FOLDER },
   modules: {
+    attachments: false,
     outline: true,
     timeMarker: true,
     plainEmail: true,
@@ -77,6 +82,7 @@ export function mergeSettings(saved: unknown): StudioSettings {
   const data = (saved && typeof saved === "object" ? saved : {}) as Partial<StudioSettings>;
   const savedTimeMarker = data.timeMarker as Partial<TimeMarkerSettings> | undefined;
   return {
+    attachments: { folder: folderName(data.attachments?.folder) ?? DEFAULT_FOLDER },
     modules: { ...DEFAULT_SETTINGS.modules, ...(data.modules ?? {}) },
     outline: {
       ...DEFAULT_SETTINGS.outline,
@@ -245,6 +251,32 @@ export class StudioSettingTab extends PluginSettingTab {
       },
       {
         type: "group",
+        id: "attachments",
+        heading: "附件管理",
+        items: [
+          {
+            name: "启用附件管理",
+            desc: "粘贴或拖入图片时按「笔记名-001」编号。图片随笔记改名或移动，多篇笔记共用的附件各存一份。",
+            control: { type: "toggle", key: "modules.attachments", defaultValue: DEFAULT_SETTINGS.modules.attachments },
+          },
+          {
+            name: "附件目录名",
+            desc: "同一目录的笔记共用一个子文件夹。第一次添加附件时创建。",
+            visible: () => this.plugin.settings.modules.attachments,
+            control: { type: "text", key: "attachments.folder", placeholder: DEFAULT_FOLDER, defaultValue: DEFAULT_FOLDER },
+          },
+          {
+            name: "整理历史附件",
+            desc: "可选当前笔记、当前文件夹或整个库。确认预览后才会移动或复制文件。",
+            visible: () => this.plugin.settings.modules.attachments,
+            render: setting => {
+              setting.addButton(b => b.setButtonText("预览整理").onClick(() => this.plugin.openAttachmentPreview()));
+            },
+          },
+        ],
+      },
+      {
+        type: "group",
         id: "plain-email",
         heading: "邮箱地址",
         items: [
@@ -264,6 +296,10 @@ export class StudioSettingTab extends PluginSettingTab {
 
   getControlValue(key: string): unknown {
     switch (key) {
+      case "modules.attachments":
+        return this.plugin.settings.modules.attachments;
+      case "attachments.folder":
+        return this.plugin.settings.attachments.folder;
       case "modules.plainEmail":
         return this.plugin.settings.modules.plainEmail;
       case "modules.outline":
@@ -295,6 +331,14 @@ export class StudioSettingTab extends PluginSettingTab {
 
   async setControlValue(key: string, value: unknown): Promise<void> {
     switch (key) {
+      case "modules.attachments":
+        await this.plugin.setModuleEnabled("attachments", Boolean(value));
+        this.update();
+        break;
+      case "attachments.folder":
+        this.plugin.settings.attachments.folder = folderName(value) ?? DEFAULT_FOLDER;
+        await this.plugin.saveSettings();
+        break;
       case "modules.plainEmail":
         await this.plugin.setModuleEnabled("plainEmail", Boolean(value));
         break;

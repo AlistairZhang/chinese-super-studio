@@ -34,6 +34,14 @@ A streamlined context menu entry in the Markdown editor for inserting Chinese da
 
 Email addresses and `mailto:` links stay selectable and copyable in Live Preview, Source mode and Reading view. Clicking them, even with Command or Ctrl held down, never opens a mail app. For a link such as `[Contact](mailto:name@example.org)`, Reading view keeps the label “Contact”. Toggle the feature off to restore links. The Markdown file stays unchanged.
 
+### 4. Attachment management
+
+Turn this module on to save files pasted or dropped into Markdown notes in one subfolder per directory. The first attachment creates the folder. Images use the note's name with a three-digit minimum sequence, such as `Study-001.png` and `Study-002.jpg`. Documents keep their names, with a numeric suffix on collisions. Managed images follow the note when it moves or changes name in Obsidian.
+
+Each note gets an independent copy of a shared attachment. Repeated references within a note point to one file. Changes to a copy stay local to that note. Use **整理历史附件** from the command palette or **预览整理** in settings to review moves, copies and extra disk space for the current note, its folder and subfolders, or the entire vault. The preview starts with images. Other supported files are optional.
+
+The module works with indexed local Markdown links and embeds. It leaves external URLs, code blocks and properties alone. Obsidian handles link updates on moves, so enable automatic internal link updates. Disable any other plugin that also handles the same paste, rename or move operations.
+
 ## Settings
 
 All settings are organized by module in **Settings → Chinese Super Studio** (Simplified Chinese interface) and integrate with Obsidian's global Settings Search (Obsidian 1.13.0+):
@@ -51,6 +59,9 @@ All settings are organized by module in **Settings → Chinese Super Studio** (S
 | Time Marker | Colored timestamp | Wrap inserted timestamps in `<font color="...">` | On |
 | Time Marker | Text color | Custom hex color via color picker | `#ff0000` |
 | Time Marker | Auto-newline | Append a newline after inserting a timestamp | On |
+| Attachments | Enable attachment management | Handle new files, shared links, note moves and renames | Off |
+| Attachments | Folder name | A single subfolder name, relative to each note | `附件库` |
+| Attachments | Preview | Review existing attachments before organizing | Manual |
 | Email addresses | Show email addresses as plain text | Disable clicks on email addresses and mailto links | On |
 
 ## Installation
@@ -128,6 +139,19 @@ Licensed under the [MIT License](LICENSE).
 这项功能默认开启。在阅读模式、实时预览和源码模式下，邮箱地址都可以选中和复制。点击邮箱地址不会打开邮件应用，即使按住 Command 或 Ctrl 也一样。
 
 手写的邮件链接也受此设置控制。例如，`[联系作者](mailto:name@example.org)` 在阅读模式下只显示「联系作者」。关闭开关即可恢复链接。切换开关不会改写笔记。
+
+#### 4. 附件管理
+
+在「设置 → Chinese Super Studio → 附件管理」中开启。首次使用时，请停用其他接管附件粘贴、移动或改名的插件，并在「文件与链接」中开启自动更新内部链接。
+
+- **按目录存放**。第一次向笔记粘贴或拖入附件时，插件会在笔记旁新建「附件库」。同一目录里的笔记共用这个文件夹。修改附件目录名后，可用「预览整理」迁移旧文件。
+- **图片按笔记编号**。在「研究方法.md」里插入两张图片，得到「研究方法-001.png」和「研究方法-002.jpg」。PDF、Word 等文件保留原名，重名时加上「 (2)」等序号。
+- **每篇笔记各存一份**。如果 A 和 B 引用了同一张图片，整理后会分别使用「A-001.png」和「B-001.png」。同一篇笔记多处引用这张图，只保留一份。修改 A 的图片不会改变 B 的图片。
+- **图片跟随笔记**。在 Obsidian 里给笔记改名或移动笔记，已经按规则存放的图片会跟着改名或移动。目标位置已有同名文件时，插件会另选序号。
+
+要整理以前添加的附件，点击「预览整理」，也可以在命令面板搜索「整理历史附件」。可选当前笔记、当前文件夹及子文件夹、整个库。预览会列出原路径、目标路径、复制数量和预计增加的空间。默认只处理图片，如需整理其他文档、音视频或压缩包，可在预览里勾选。确认后才会执行。
+
+插件根据 Obsidian 能识别的正文链接和嵌入内容整理本地附件。网址、代码块和笔记属性里的内容不参与整理。若其他软件也使用这些文件，批量整理前请先备份，检查外部引用。
 
 ### 安装方法
 
