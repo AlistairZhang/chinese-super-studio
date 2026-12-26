@@ -24,6 +24,21 @@ test("only a single visible directory name is accepted", () => {
   assert.equal(targetFolder("一级/二级/文章.md", folder), "一级/二级/附件库");
 });
 
+test("control characters are rejected in folder names and sanitized in attachment names", () => {
+  for (let code = 0; code < 32; code++) {
+    const name = "前" + String.fromCharCode(code) + "后";
+    assert.equal(folderName(name), null);
+    assert.equal(dest().allocate(name + ".md", "图.png"), "附件库/前-后-001.png");
+    assert.equal(dest().allocate("A.md", name + ".pdf"), "附件库/前-后.pdf");
+  }
+});
+
+test("runs of forbidden characters collapse without changing valid punctuation or Unicode", () => {
+  assert.equal(dest().allocate("...还原#\n:\t图-😀.md", "a.jpg"), "附件库/-还原-图-😀-001.jpg");
+  assert.equal(dest().allocate("A.md", "图--\r\n#<标题>*.docx"), "附件库/图---标题-.docx");
+  assert.equal(dest().allocate("A.md", "目录/研究 数据（甲）.pdf"), "附件库/研究 数据（甲）.pdf");
+});
+
 test("attachments exclude notes, canvas files and executable code", () => {
   for (const path of ["a.PNG", "b.JPEG", "c.avif", "d.docx", "f.MP4", "i.mp3", "q.xlsx", "r.pdf", "demo.zip"]) assert.ok(isAttachment(path));
   for (const path of ["abc.md", "a.canvas", "x.js", "a.base", "docx"]) assert.equal(isAttachment(path), false);

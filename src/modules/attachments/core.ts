@@ -2,12 +2,12 @@ export const DEFAULT_FOLDER = "附件库";
 const picture = /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/i;
 const media = /\.(?:pdf|m4a|mp3|ogg|wav|flac|3gp|mkv|mov|mp4|ogv|webm)$/i;
 const otherFile = /\.(?:docx?|xlsx?|pptx?|odt|ods|odp|rtf|txt|csv|tsv|epub|bib|tex|mat|dta|sav|zip|7z|rar)$/i;
-const forbidden = /[\u0000-\u001f\\/:*?"<>|#^[\]]/;
+const forbidden = (char: string) => char.charCodeAt(0) < 32 || /[\\/:*?"<>|#^[\]]/.test(char);
 
 export function folderName(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const name = value.trim();
-  return name && !forbidden.test(name) && !/^\./.test(name) && !/[. ]$/.test(name) &&
+  return name && !Array.from(name).some(forbidden) && !/^\./.test(name) && !/[. ]$/.test(name) &&
     !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name) && name.length <= 64 ? name : null;
 }
 
@@ -20,7 +20,23 @@ export const targetFolder = (note: string, folder: string) => [parent(note), fol
 const key = (path: string) => path.normalize("NFC").toLowerCase();
 const stem = (name: string) => name.slice(0, name.lastIndexOf("."));
 const extension = (name: string) => name.slice(name.lastIndexOf("."));
-const safeName = (name: string) => name.replace(/[\u0000-\u001f\\/:*?"<>|#^[\]]+/g, "-").replace(/^\.+/, "-");
+
+// 每段连续的禁用字符只替换为一个连字符，保持已有附件的命名规则。
+function safeName(name: string): string {
+  let result = "";
+  let invalid = false;
+  for (const char of name) {
+    if (forbidden(char)) {
+      if (!invalid) result += "-";
+      invalid = true;
+    } else {
+      result += char;
+      invalid = false;
+    }
+  }
+  return result.replace(/^\.+/, "-");
+}
+
 const notePrefix = (note: string) => safeName(stem(nameOf(note))) + "-";
 
 export function imageNumber(note: string, path: string): number | null {
@@ -100,7 +116,10 @@ export function makePlan(uses: Use[], owners: Map<string, Set<string>>, destinat
   const groups = new Map<string, Map<string, Use>>();
   for (const use of uses) {
     let group = groups.get(use.source);
-    if (!group) groups.set(use.source, group = new Map());
+    if (!group) {
+      group = new Map<string, Use>();
+      groups.set(use.source, group);
+    }
     group.set(use.note, use);
   }
   const home = (use: Use) => parent(use.source) === targetFolder(use.note, folder) &&
