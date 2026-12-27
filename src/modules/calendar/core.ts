@@ -17,6 +17,16 @@ export function diaryPath(location: DailyLocation, date: Moment): string {
   return (folder ? folder + "/" : "") + name + ".md";
 }
 
+/** 日历和待办使用相同的日记判定。日期和路径都必须与日记设置完全吻合。 */
+export function diaryDate(path: string, location: DailyLocation | null, parse: typeof import("moment")): Moment | null {
+  if (!location || !path.endsWith(".md")) return null;
+  const folder = location.folder.trim().replace(/^\/+|\/+$/g, "");
+  const prefix = folder ? folder + "/" : "";
+  if (!path.startsWith(prefix)) return null;
+  const date = parse(path.slice(prefix.length, -3), location.format || "YYYY-MM-DD", true);
+  return date.isValid() && diaryPath(location, date) === path ? date : null;
+}
+
 /** 只计算 Obsidian 识别的空复选框。列表、代码示例和已勾选项不计入待办。 */
 export function pendingCount(items: readonly { task?: string }[] | undefined): number {
   return items?.reduce((count, item) => count + Number(item.task === " "), 0) ?? 0;

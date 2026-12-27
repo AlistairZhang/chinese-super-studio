@@ -1,13 +1,17 @@
 import { Component, MarkdownView } from "obsidian";
 import type ChineseSuperStudioPlugin from "../../main";
 import type { OutlineSettings } from "../../settings";
+import { CountdownChange, changeCountdown } from "../countdown/core";
+import { TaskIndex } from "../tasks";
 import { OutlineOverlay } from "./overlay";
 
-/** 浮动目录模块：为每个打开的 Markdown 窗格挂载一个常驻目录。 */
+/** 为每个打开的 Markdown 窗格挂载笔记左侧栏。 */
 export class OutlineModule extends Component {
   private readonly overlays = new Map<MarkdownView, OutlineOverlay>();
   private timer: number | null = null;
   private stopped = false;
+  private savingCountdown = false;
+  tasks: TaskIndex | null = null;
 
   constructor(private readonly plugin: ChineseSuperStudioPlugin) {
     super();
@@ -25,8 +29,27 @@ export class OutlineModule extends Component {
     return this.plugin.noteTabs;
   }
 
+  async saveCountdown(change: CountdownChange): Promise<void> {
+    if (this.stopped || this.savingCountdown) throw new Error("请稍后再试。");
+    const previous = this.settings.countdowns;
+    const next = changeCountdown(previous, change);
+    this.savingCountdown = true;
+    try {
+      this.settings.countdowns = next;
+      await this.plugin.saveSettings();
+    } catch (error) {
+      this.settings.countdowns = previous;
+      this.applySettings();
+      console.error("[Chinese Super Studio] 倒计时保存失败", error);
+      throw new Error("保存失败，请检查插件设置文件是否可写。");
+    } finally {
+      this.savingCountdown = false;
+    }
+  }
+
   onload(): void {
     const { workspace, metadataCache, vault } = this.app;
+    this.syncTasks();
     this.registerEvent(workspace.on("layout-change", () => this.scheduleRefresh()));
     this.registerEvent(workspace.on("active-leaf-change", () => this.scheduleRefresh()));
     this.registerEvent(workspace.on("file-open", () => this.scheduleRefresh()));
@@ -52,7 +75,19 @@ export class OutlineModule extends Component {
 
   /** 设置变更后，让所有已挂载的目录立即应用新设置。 */
   applySettings(): void {
+    this.syncTasks();
     for (const overlay of this.overlays.values()) overlay.applySettings();
+  }
+
+  private syncTasks(): void {
+    if (this.settings.showTasks && !this.tasks) {
+      this.tasks = this.addChild(new TaskIndex(this.app, () => {
+        for (const overlay of this.overlays.values()) overlay.tasksChanged();
+      }));
+    } else if (!this.settings.showTasks && this.tasks) {
+      this.removeChild(this.tasks);
+      this.tasks = null;
+    }
   }
 
   private scheduleRefresh(): void {

@@ -1,5 +1,6 @@
 import { App, PluginSettingTab, SettingDefinitionItem } from "obsidian";
 import { DEFAULT_FOLDER, folderName } from "./modules/attachments/core";
+import { Countdown, readCountdowns } from "./modules/countdown/core";
 import type ChineseSuperStudioPlugin from "./main";
 import type { DisplayOptions } from "./modules/word-count/stats";
 import { TitleOverflow, normalizeTitleOverflow } from "./modules/outline/core";
@@ -11,12 +12,15 @@ import {
 } from "./modules/time-marker/core";
 
 export interface OutlineSettings {
-  /** 目录最大宽度（像素），同时不超过窗格宽度的 38%。 */
+  /** 左侧栏最大宽度（像素），同时不超过窗格宽度的 38%。 */
   maxWidth: number;
   /** 目录标题和笔记名超出可用宽度时的显示方式。 */
   titleOverflow: TitleOverflow;
   /** 是否在目录顶部显示笔记名。 */
   showTitle: boolean;
+  showTasks: boolean;
+  showCountdown: boolean;
+  countdowns: Countdown[];
   showCalendar: boolean;
   confirmNewDiary: boolean;
 }
@@ -66,6 +70,9 @@ export const DEFAULT_SETTINGS: StudioSettings = {
     maxWidth: 300,
     titleOverflow: "ellipsis",
     showTitle: true,
+    showTasks: true,
+    showCountdown: true,
+    countdowns: [],
     showCalendar: true,
     confirmNewDiary: true,
   },
@@ -98,6 +105,9 @@ export function mergeSettings(saved: unknown): StudioSettings {
     outline: {
       ...DEFAULT_SETTINGS.outline,
       ...(data.outline ?? {}),
+      showTasks: data.outline?.showTasks !== false,
+      showCountdown: data.outline?.showCountdown !== false,
+      countdowns: readCountdowns(data.outline?.countdowns),
       titleOverflow: normalizeTitleOverflow(data.outline?.titleOverflow),
     },
     timeMarker: {
@@ -131,11 +141,11 @@ export class StudioSettingTab extends PluginSettingTab {
       {
         type: "group",
         id: "outline",
-        heading: "浮动目录",
+        heading: "笔记左侧栏",
         items: [
           {
-            name: "启用浮动目录",
-            desc: "在每篇笔记左侧常驻显示飞书风格的分级目录：点击标题即可跳转，滚动时自动高亮当前章节，标题中的公式、加粗和行内代码会正常渲染。目录始终显示，无需手动展开。",
+            name: "启用笔记左侧栏",
+            desc: "在笔记左侧显示文档目录、待办事项、倒计时和日记日历。点击目录标题可跳转到对应章节，滚动时自动高亮当前章节。",
             control: {
               type: "toggle",
               key: "modules.outline",
@@ -143,8 +153,8 @@ export class StudioSettingTab extends PluginSettingTab {
             },
           },
           {
-            name: "目录最大宽度",
-            desc: "目录最多占用的宽度（像素），同时不会超过文档窗格宽度的 38%。左侧留白不足时，正文会自动右移让出空间，不会被目录遮挡。",
+            name: "左侧栏最大宽度",
+            desc: "左侧栏的最大宽度（像素），不超过文档窗格宽度的 38%。左侧留白不足时，正文会自动右移让出空间。",
             visible: () => this.plugin.settings.modules.outline,
             control: {
               type: "slider",
@@ -177,6 +187,26 @@ export class StudioSettingTab extends PluginSettingTab {
               type: "toggle",
               key: "outline.showTitle",
               defaultValue: DEFAULT_SETTINGS.outline.showTitle,
+            },
+          },
+          {
+            name: "显示待办事项",
+            desc: "汇总库内未勾选的待办。日记日期就是截止日，普通笔记不设日期。勾选会更新原文，点击文字可跳转到对应行。",
+            visible: () => this.plugin.settings.modules.outline,
+            control: {
+              type: "toggle",
+              key: "outline.showTasks",
+              defaultValue: DEFAULT_SETTINGS.outline.showTasks,
+            },
+          },
+          {
+            name: "显示倒计时",
+            desc: "在日历上方显示本库的倒计时。点击加号添加，点击事项编辑或删除。隐藏后仍保留所有事项。",
+            visible: () => this.plugin.settings.modules.outline,
+            control: {
+              type: "toggle",
+              key: "outline.showCountdown",
+              defaultValue: DEFAULT_SETTINGS.outline.showCountdown,
             },
           },
           {
@@ -372,6 +402,10 @@ export class StudioSettingTab extends PluginSettingTab {
         return this.plugin.settings.outline.titleOverflow;
       case "outline.showTitle":
         return this.plugin.settings.outline.showTitle;
+      case "outline.showTasks":
+        return this.plugin.settings.outline.showTasks;
+      case "outline.showCountdown":
+        return this.plugin.settings.outline.showCountdown;
       case "outline.showCalendar":
         return this.plugin.settings.outline.showCalendar;
       case "outline.confirmNewDiary":
@@ -432,6 +466,14 @@ export class StudioSettingTab extends PluginSettingTab {
         break;
       case "outline.showTitle":
         this.plugin.settings.outline.showTitle = Boolean(value);
+        await this.plugin.saveSettings();
+        break;
+      case "outline.showTasks":
+        this.plugin.settings.outline.showTasks = Boolean(value);
+        await this.plugin.saveSettings();
+        break;
+      case "outline.showCountdown":
+        this.plugin.settings.outline.showCountdown = Boolean(value);
         await this.plugin.saveSettings();
         break;
       case "outline.showCalendar":

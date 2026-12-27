@@ -1,5 +1,5 @@
 /*
- * 浮动目录的纯计算逻辑（不依赖 Obsidian，可单独测试）。
+ * 文档目录的纯计算逻辑（不依赖 Obsidian，可单独测试）。
  * 移植自 lzjin426/obsidian-feishu-outline（MIT 许可，Copyright (c) 2026 Fullstop）。
  */
 

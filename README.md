@@ -6,9 +6,9 @@ An all-in-one modular toolkit tailored for Chinese writing in Obsidian. Every fe
 
 ## Features
 
-### 1. Persistent Floating Outline
+### 1. Note Sidebar
 
-A Feishu-style document outline pinned to the left edge of every Markdown pane.
+The sidebar on the left of each Markdown pane contains the document outline, tasks, countdowns and daily notes calendar.
 
 - **Always visible**: Displayed automatically whenever a note is open, with no expand/collapse button or manual toggle required.
 - **Click to jump**: Click any heading to scroll directly to it. Duplicate heading names are distinguished by their exact source line.
@@ -17,6 +17,8 @@ A Feishu-style document outline pinned to the left edge of every Markdown pane.
 - **Rich heading rendering**: Uses Obsidian's native Markdown renderer so LaTeX math, bold text, and inline code display properly, while numbered headings are not turned into lists.
 - **Adaptive non-overlapping layout**: Uses existing left margin space first and smoothly reflows the document body only when needed, capped at 38% of the pane width.
 - **Keyboard navigation**: Supports `ArrowUp`, `ArrowDown`, `Home`, `End`, and `Enter` when focused. Works across Editing, Live Preview, and Reading modes.
+- **Tasks** shows unchecked items from across the vault. A daily note's date is the due date for its tasks. Tasks in other notes have no due date. Click a task to jump to its source or check it off to update the original note.
+- **Countdowns** shows the days remaining until each deadline. Use **+** to add one or click an entry to edit or delete it.
 - **Daily notes calendar** stays in the bottom left as the outline scrolls. Click a date to open its note or confirm creation using the Daily notes core plugin's folder, format and template. Green cells mark existing notes. Red cells mark notes with unchecked tasks (`- [ ]`). The arrows change months and **今** returns to this month.
 
 ### 2. Right-Click Chinese Timestamp Insertion
@@ -62,12 +64,14 @@ All settings are organized by module in **Settings → Chinese Super Studio** (S
 
 | Module | Setting | Description | Default |
 | --- | --- | --- | --- |
-| Floating Outline | Enable Floating Outline | Toggle the entire module on or off | On |
-| Floating Outline | Maximum outline width | Maximum width in pixels (160–400 px, capped at 38% of pane width) | `300` |
-| Floating Outline | Long headings | Single line with an ellipsis or wrap to show the full title | Single line with an ellipsis |
-| Floating Outline | Show note title | Display the current note filename above the outline | On |
-| Floating Outline | Show daily notes calendar | Keep a calendar below the outline. Requires the Daily notes core plugin | On |
-| Floating Outline | Confirm new daily notes | Ask before creating a missing note | On |
+| Note Sidebar | Enable Note Sidebar | Toggle the entire module on or off | On |
+| Note Sidebar | Maximum sidebar width | Maximum width in pixels (160–400 px, capped at 38% of pane width) | `300` |
+| Note Sidebar | Long headings | Single line with an ellipsis or wrap to show the full title | Single line with an ellipsis |
+| Note Sidebar | Show note title | Display the current note filename above the outline | On |
+| Note Sidebar | Show tasks | List unchecked tasks above the countdowns | On |
+| Note Sidebar | Show countdowns | Track multiple deadlines above the calendar | On |
+| Note Sidebar | Show daily notes calendar | Keep a calendar below the outline. Requires the Daily notes core plugin | On |
+| Note Sidebar | Confirm new daily notes | Ask before creating a missing note | On |
 | Tabs | Open notes in new tabs | Keep the current note open and switch to an existing tab when available | Off |
 | Time Marker | Enable right-click timestamp | Toggle the context menu entry on or off | On |
 | Time Marker | Context menu position | Top of menu / Insert section / Clipboard section / Bottom | Top of menu |
@@ -113,7 +117,7 @@ npm test        # Run unit tests
 
 ## Credits & License
 
-- The floating outline module is ported from [lzjin426/obsidian-feishu-outline](https://github.com/lzjin426/obsidian-feishu-outline) (MIT License, Copyright (c) 2026 Fullstop), adapted to always-visible mode with configurable width and title display. This project is not affiliated with Feishu.
+- The document outline in the note sidebar is ported from [lzjin426/obsidian-feishu-outline](https://github.com/lzjin426/obsidian-feishu-outline) (MIT License, Copyright (c) 2026 Fullstop), adapted to always-visible mode with configurable width and title display. This project is not affiliated with Feishu.
 - The timestamp module is streamlined from [fengsy2007/obsidian-time-marker](https://github.com/fengsy2007/obsidian-time-marker) (MIT License, inspired by [Gru80/obsidian-timestamper](https://github.com/Gru80/obsidian-timestamper)), redesigned as a right-click submenu with configurable menu position, color wrapping, and auto-newline.
 - [Plain Links Tools](https://github.com/soheidon/Plain-Links-Tools) by Sohei IDE inspired the email display option.
 - [Novel Word Count](https://github.com/isaaclyman/novel-word-count-obsidian) by Isaac Lyman inspired the file explorer display. The independent counter uses [Lezer's Markdown parser](https://github.com/lezer-parser/markdown) (MIT).
@@ -128,9 +132,9 @@ Licensed under the [MIT License](LICENSE).
 
 ### 功能模块
 
-#### 1. 浮动目录
+#### 1. 笔记左侧栏
 
-飞书风格的常驻目录，显示在每篇笔记的左侧。
+笔记左侧栏包含文档目录、待办事项、倒计时和日记日历。
 
 - **始终显示**：打开笔记即可看到目录，没有展开或收起按钮，无需手动点击。
 - **点击跳转**：点击目录项跳到对应标题；同名标题按其在原文中的位置区分。
@@ -139,8 +143,10 @@ Licensed under the [MIT License](LICENSE).
 - **渲染公式与格式**：标题中的 LaTeX 公式、加粗、行内代码等正常显示；数字开头的标题不会被误排成列表。
 - **不遮挡正文**：优先利用正文左侧留白；留白不够时正文自动右移并重新换行，目录最多占窗格宽度的 38%。
 - **键盘操作**：焦点在目录中时，可用 ↑ ↓ / Home / End 选择目录项，按 Enter 跳转。编辑、实时预览与阅读模式通用。
-- **日记日历**固定在目录下方的左下角。点击日期打开当天的日记，点击左右箭头切换月份，点击「今」回到本月。淡绿色表示已有日记，含未勾选待办（`- [ ]`）的日期优先显示淡红色。悬停可查看未完成数量。
-- 在「设置 → Chinese Super Studio → 浮动目录」中可切换「显示日记日历」和「新建日记前确认」。两项默认开启。新建日记沿用「日记」核心插件的目录、日期格式和模板。
+- **待办事项**汇总库内未勾选的任务。日记中的任务以日记日期为截止日，其他笔记中的任务不设日期。点击文字可跳转到原文，勾选会同步更新原笔记。
+- **倒计时**可同时显示多个事项的剩余天数。点击「＋」添加，点击已有事项可修改或删除。
+- **日记日历**固定在目录下方的左下角。点击日期打开当天的日记，点击左右箭头切换月份，点击「今」回到本月。淡绿色表示已有日记，含未勾选待办（`- [ ]`）的日期优先显示淡红色。悬停可查看未完成数量，开启待办事项后还可查看待办内容。
+- 在「设置 → Chinese Super Studio → 笔记左侧栏」中可切换「显示待办事项」「显示倒计时」「显示日记日历」和「新建日记前确认」。这些选项默认开启。新建日记沿用「日记」核心插件的目录、日期格式和模板。
 
 #### 2. 右键插入时间
 
@@ -196,7 +202,7 @@ Licensed under the [MIT License](LICENSE).
 
 ### 致谢与许可
 
-- 浮动目录模块移植自 [lzjin426/obsidian-feishu-outline](https://github.com/lzjin426/obsidian-feishu-outline)（MIT 许可，Copyright (c) 2026 Fullstop）。本项目与飞书官方无关。
+- 笔记左侧栏中的文档目录移植自 [lzjin426/obsidian-feishu-outline](https://github.com/lzjin426/obsidian-feishu-outline)（MIT 许可，Copyright (c) 2026 Fullstop）。本项目与飞书官方无关。
 - 插入时间模块精简移植自 [fengsy2007/obsidian-time-marker](https://github.com/fengsy2007/obsidian-time-marker)（MIT 许可，参考自 [Gru80/obsidian-timestamper](https://github.com/Gru80/obsidian-timestamper)）。
 - 邮箱地址的显示功能参考了 Sohei IDE 的 [Plain Links Tools](https://github.com/soheidon/Plain-Links-Tools)。
 - 文件列表的显示方式参考了 Isaac Lyman 的 [Novel Word Count](https://github.com/isaaclyman/novel-word-count-obsidian)。字数统计模块独立实现，使用 [Lezer Markdown 解析器](https://github.com/lezer-parser/markdown)（MIT 许可）。

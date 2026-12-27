@@ -1,8 +1,8 @@
-import { Component, Keymap, MarkdownView, Notice, moment as obsidianMoment, setIcon } from "obsidian";
+import { Component, Keymap, MarkdownView, Notice, setIcon } from "obsidian";
 import type { Moment } from "moment";
 import type { OutlineModule } from "../outline";
-import { DailyLocation, dayLabel, dayState, diaryPath, monthDays, pendingCount, targetDay } from "./core";
-import { ConfirmDiary, dailyLocation, findOrCreateDiary } from "./daily";
+import { DailyLocation, dayLabel, dayState, diaryDate, diaryPath, monthDays, pendingCount, targetDay } from "./core";
+import { ConfirmDiary, dailyLocation, findOrCreateDiary, moment } from "./daily";
 
 interface DayCell {
   day: Moment;
@@ -10,8 +10,6 @@ interface DayCell {
   button: HTMLButtonElement;
 }
 
-// Obsidian 将 moment 声明为命名空间。补上 Moment.js 的函数签名，运行时仍用宿主提供的实例。
-const moment = obsidianMoment as typeof obsidianMoment & typeof import("moment");
 const weekdays = ["一", "二", "三", "四", "五", "六", "日"];
 
 /** 每个 Markdown 窗格保留独立的月份，日期按钮复用，待办变化只刷新当天。 */
@@ -44,7 +42,7 @@ export class DiaryCalendar extends Component {
     this.heading = header.createDiv({ cls: "cs-calendar-month", attr: { "aria-live": "polite" } });
     const nav = header.createDiv({ cls: "cs-calendar-nav" });
     for (const [offset, text, icon] of [[-1, "上个月", "chevron-left"], [0, "回到本月", ""], [1, "下个月", "chevron-right"]] as const) {
-      const button = nav.createEl("button", { attr: { type: "button", title: text, "aria-label": text } });
+      const button = nav.createEl("button", { attr: { type: "button", "aria-label": text } });
       if (icon) setIcon(button, icon);
       else button.setText("今");
       this.registerDomEvent(button, "click", (e) => {
@@ -89,11 +87,8 @@ export class DiaryCalendar extends Component {
     const path = this.view.file?.path;
     const configChanged = location?.folder !== this.location?.folder || location?.format !== this.location?.format;
     if (location && path && (configChanged || path !== this.filePath)) {
-      const prefix = location.folder === "/" ? "" : location.folder + "/";
-      if (path.startsWith(prefix)) {
-        const date = moment(path.slice(prefix.length, -3), location.format, true);
-        if (date.isValid() && diaryPath(location, date) === path) this.month = date.startOf("month");
-      }
+      const date = diaryDate(path, location, moment);
+      if (date) this.month = date.startOf("month");
     } else if (!this.today.isSame(now, "day") && this.month.isSame(this.today, "month")) {
       this.month = now.clone().startOf("month");
     }
@@ -124,8 +119,8 @@ export class DiaryCalendar extends Component {
     (current ?? this.cells[tabbable]).button.tabIndex = 0;
   }
 
-  fileChanged(path: string): void {
-    for (const cell of this.cells) if (cell.path === path) this.paint(cell);
+  fileChanged(path?: string): void {
+    for (const cell of this.cells) if (path === undefined || cell.path === path) this.paint(cell);
   }
 
   private paint({ path, day, button }: DayCell): void {
@@ -133,8 +128,8 @@ export class DiaryCalendar extends Component {
     const pending = file ? pendingCount(this.app.metadataCache.getFileCache(file)?.listItems) : 0;
     const label = path ? dayLabel(day, !!file, pending) : "请先启用「日记」核心插件";
     button.dataset.state = dayState(!!file, pending);
-    button.setAttr("title", label);
-    button.setAttr("aria-label", label);
+    const summary = pending ? this.outline.tasks?.summary(path) : "";
+    button.setAttr("aria-label", summary ? label + "\n" + summary : label);
   }
 
   private onKeyDown(e: KeyboardEvent): void {

@@ -1,5 +1,5 @@
 /*
- * 常驻显示的飞书风格浮动目录（每个 Markdown 窗格一个实例）。
+ * 笔记左侧栏（每个 Markdown 窗格一个实例）。
  * 移植自 lzjin426/obsidian-feishu-outline（MIT 许可，Copyright (c) 2026 Fullstop）。
  *
  * 与原插件的区别：目录始终显示，去掉了展开／收起按钮、悬停提示、
@@ -8,6 +8,8 @@
 
 import { Component, MarkdownRenderer, MarkdownView } from "obsidian";
 import { DiaryCalendar } from "../calendar/view";
+import { CountdownView } from "../countdown/view";
+import { TaskView } from "../tasks/view";
 import type { OutlineModule } from "./index";
 import {
   OutlineEntry,
@@ -35,6 +37,8 @@ export class OutlineOverlay extends Component {
   private title!: HTMLElement;
   private list!: HTMLElement;
   private calendar: DiaryCalendar | null = null;
+  private countdown: CountdownView | null = null;
+  private tasks: TaskView | null = null;
   private resizeObserver: ResizeObserver | null = null;
 
   private entries: OutlineEntry[] = [];
@@ -59,7 +63,7 @@ export class OutlineOverlay extends Component {
 
   onload(): void {
     this.host.addClass("cs-outline-host");
-    this.root = this.host.createDiv({ cls: "cs-outline-root", attr: { "aria-label": "浮动目录" } });
+    this.root = this.host.createDiv({ cls: "cs-outline-root", attr: { "aria-label": "笔记左侧栏" } });
     this.panel = this.root.createEl("nav", { cls: "cs-outline-panel", attr: { "aria-label": "文档目录" } });
     this.title = this.panel.createDiv({ cls: "cs-outline-title" });
     this.list = this.panel.createDiv({ cls: "cs-outline-list" });
@@ -98,8 +102,24 @@ export class OutlineOverlay extends Component {
 
   /** 设置变更后重新布局，无需重新渲染标题中的 Markdown。 */
   applySettings(): void {
-    const { showTitle, titleOverflow, showCalendar } = this.outline.settings;
+    const { showTitle, titleOverflow, showCalendar, showCountdown, showTasks } = this.outline.settings;
     this.title.toggleClass("cs-outline-hidden", !showTitle);
+    if (showTasks && !this.tasks) {
+      this.tasks = this.addChild(new TaskView(this.outline, this.view, this.root));
+    } else if (!showTasks && this.tasks) {
+      this.removeChild(this.tasks);
+      this.tasks = null;
+      this.calendar?.fileChanged();
+    }
+    this.root.toggleClass("cs-with-countdown", showCountdown);
+    if (showCountdown && !this.countdown) {
+      this.countdown = this.addChild(new CountdownView(this.outline, this.root));
+    } else if (!showCountdown && this.countdown) {
+      this.removeChild(this.countdown);
+      this.countdown = null;
+    } else {
+      this.countdown?.refresh();
+    }
     this.root.toggleClass("cs-with-calendar", showCalendar);
     if (showCalendar && !this.calendar) {
       this.calendar = this.addChild(new DiaryCalendar(this.outline, this.view, this.root));
@@ -120,6 +140,14 @@ export class OutlineOverlay extends Component {
     this.calendar?.fileChanged(path);
   }
 
+  tasksChanged(): void {
+    const wasVisible = this.root.hasClass("cs-with-tasks");
+    this.tasks?.refresh();
+    this.calendar?.refresh();
+    this.calendar?.fileChanged();
+    this.scheduleFrame(wasVisible !== this.root.hasClass("cs-with-tasks"));
+  }
+
   refresh(): void {
     const file = this.view.file;
     if (this.destroyed || !file) return;
@@ -127,7 +155,7 @@ export class OutlineOverlay extends Component {
     const entries = outlineEntries(this.outline.app.metadataCache.getFileCache(file)?.headings, this.view.data);
     const signature = outlineSignature(file.path, entries);
     this.title.setText(file.basename);
-    this.title.setAttr("title", file.basename);
+    this.title.setAttr("aria-label", file.basename);
     this.root.dataset.path = file.path;
     if (signature !== this.signature) {
       this.navigation = null;
@@ -142,7 +170,6 @@ export class OutlineOverlay extends Component {
           cls: "cs-outline-heading",
           attr: {
             type: "button",
-            title: entry.text,
             "aria-label": entry.text,
             "data-index": String(index),
             "data-line": String(entry.line),
@@ -223,7 +250,7 @@ export class OutlineOverlay extends Component {
 
     const maxWidth = Math.min(this.outline.settings.maxWidth, hostBounds.width * 0.38);
     this.root.setCssProps({
-      "--cs-outline-min-width": `${Math.min(this.calendar ? 220 : 120, maxWidth)}px`,
+      "--cs-outline-min-width": `${Math.min(this.calendar || this.countdown || this.root.hasClass("cs-with-tasks") ? 220 : 120, maxWidth)}px`,
       "--cs-outline-max-width": `${maxWidth}px`,
     });
     const preferredWidth = this.root.getBoundingClientRect().width;

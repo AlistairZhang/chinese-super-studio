@@ -2,7 +2,7 @@
    Chinese Super Studio
    ========================================================================== */
 
-/* ───────── 浮动目录（移植自 lzjin426/obsidian-feishu-outline，MIT） ───────── */
+/* ───────── 笔记左侧栏（目录移植自 lzjin426/obsidian-feishu-outline，MIT） ───────── */
 
 /* 目录与正文共享窗格，从不遮挡正文。 */
 .workspace-leaf-content[data-type="markdown"] .view-content.cs-outline-host {
@@ -205,22 +205,413 @@
   color: var(--cs-outline-text);
 }
 
-/* 左下角日历固定在窗格底部，超长目录在上方单独滚动。 */
-.cs-outline-root.cs-with-calendar {
+/* 目录和底部各个列表分别滚动。 */
+.cs-outline-root:is(.cs-with-calendar, .cs-with-countdown, .cs-with-tasks) {
+  --cs-widget-inset: clamp(2px, var(--cs-outline-max-width, 300px) * 0.15 - 20px, 12px);
   display: flex;
   flex-direction: column;
 }
 
-.cs-outline-root.cs-with-calendar .cs-outline-panel {
+.cs-outline-root:is(.cs-with-calendar, .cs-with-countdown, .cs-with-tasks) .cs-outline-panel {
   flex: 1 1 0;
   min-height: 0;
   height: auto;
   pointer-events: none;
 }
 
-.cs-outline-root.cs-with-calendar .cs-outline-list {
+.cs-outline-root:is(.cs-with-calendar, .cs-with-countdown, .cs-with-tasks) .cs-outline-list {
   flex: 0 1 auto;
   pointer-events: auto;
+}
+
+.cs-outline-root .cs-tasks[hidden],
+.cs-outline-root .cs-tasks-list[hidden] {
+  display: none;
+}
+
+.cs-outline-root .cs-tasks,
+.cs-outline-root .cs-countdown {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  container-type: inline-size;
+  max-height: min(28%, 236px);
+  margin: 0 var(--cs-widget-inset) 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--background-modifier-border);
+  color: var(--text-normal);
+  pointer-events: auto;
+  user-select: none;
+}
+
+.cs-outline-root .cs-tasks {
+  --cs-tasks-limit: 182px;
+  max-height: min(27%, var(--cs-tasks-limit));
+}
+
+/* 两个分组标题额外占两行，窗口够高时仍展示五条短待办。 */
+.cs-outline-root .cs-tasks.cs-tasks-grouped {
+  --cs-tasks-limit: 226px;
+}
+
+.cs-outline-root .cs-tasks-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  flex: none;
+  width: 100%;
+  height: 24px;
+  padding: 0 4px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.cs-tasks-count {
+  padding: 0 5px;
+  min-width: 18px;
+  line-height: 18px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+}
+
+.cs-tasks-arrow {
+  margin-inline-start: auto;
+  display: flex;
+  color: var(--text-muted);
+}
+
+.cs-tasks-arrow svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cs-tasks-header[aria-expanded="false"] .cs-tasks-arrow {
+  transform: rotate(-90deg);
+}
+
+.cs-tasks-list {
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.cs-task-group {
+  color: var(--text-muted);
+  padding: 4px 4px 1px;
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.cs-task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+
+.cs-task-row:hover,
+.cs-outline-root .cs-tasks-header:hover {
+  background: var(--background-modifier-hover);
+}
+
+.cs-task-row input[type="checkbox"] {
+  flex: none;
+  margin: 8px 0 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cs-outline-root .cs-task-open {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-width: 0;
+  height: auto;
+  min-height: 30px;
+  padding: 5px 0;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: start;
+  white-space: normal;
+}
+
+.cs-task-date {
+  flex: none;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cs-task-date[data-due="today"] {
+  color: #945316;
+  background: #feeed4;
+}
+
+.cs-task-date[data-due="past"] {
+  color: #a03335;
+  background: #fce4e3;
+}
+
+.theme-dark .cs-task-date[data-due="today"] {
+  color: #ffd599;
+  background: #503b23;
+}
+
+.theme-dark .cs-task-date[data-due="past"] {
+  color: #ffc2bd;
+  background: #572f34;
+}
+
+.cs-outline-root.cs-with-tasks.cs-with-calendar .cs-countdown {
+  max-height: min(19%, 236px);
+}
+
+.cs-outline-root.cs-with-tasks.cs-with-countdown.cs-with-calendar .cs-tasks {
+  max-height: min(23%, var(--cs-tasks-limit));
+}
+
+/* 上下分屏时给目录标题和至少一个章节留出位置，日历可单独滚动。 */
+.cs-outline-root.cs-with-tasks.cs-with-countdown.cs-with-calendar .cs-outline-panel {
+  min-height: min(78px, 30%);
+}
+
+.cs-outline-root.cs-with-tasks.cs-with-calendar .cs-calendar {
+  flex-shrink: 1;
+  min-height: 0;
+  max-height: max(0px, 44% - 18px);
+  scrollbar-width: thin;
+}
+
+@container (width < 165px) {
+  .cs-task-row {
+    padding: 0 2px;
+    gap: 4px;
+  }
+
+  .cs-outline-root .cs-task-open {
+    flex-direction: column;
+    gap: 1px;
+    font-size: 12px;
+  }
+
+  .cs-outline-root .cs-tasks-header {
+    gap: 3px;
+    font-size: 12px;
+    padding-inline: 1px;
+  }
+}
+
+.cs-outline-root:not(.cs-with-calendar) .cs-countdown {
+  margin-bottom: 16px;
+}
+
+.cs-countdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline-start: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.cs-outline-root .cs-countdown-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
+  border-radius: 6px;
+}
+
+.cs-countdown-add svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cs-countdown-list {
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+
+.cs-outline-root .cs-countdown-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  height: auto;
+  margin: 0;
+  padding: 4px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 19px;
+  text-align: start;
+  white-space: normal;
+}
+
+.cs-outline-root .cs-countdown button:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.cs-countdown-title,
+.cs-task-label {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.cs-countdown-days {
+  flex: none;
+  min-width: 46px;
+  padding: 0 7px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 21px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  border-radius: 6px;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+}
+
+.cs-countdown-row[data-urgency="urgent"] .cs-countdown-days {
+  color: #a03335;
+  background: #fce4e3;
+}
+
+.cs-countdown-row[data-urgency="soon"] .cs-countdown-days {
+  color: #945316;
+  background: #feeed4;
+}
+
+.cs-countdown-row[data-urgency="later"] .cs-countdown-days {
+  color: #246044;
+  background: #ddf3e6;
+}
+
+.theme-dark .cs-countdown-row[data-urgency="urgent"] .cs-countdown-days {
+  color: #ffc2bd;
+  background: #572f34;
+}
+
+.theme-dark .cs-countdown-row[data-urgency="soon"] .cs-countdown-days {
+  color: #ffd599;
+  background: #503b23;
+}
+
+.theme-dark .cs-countdown-row[data-urgency="later"] .cs-countdown-days {
+  color: #b5eacf;
+  background: #28493a;
+}
+
+.cs-countdown-row[data-urgency="past"] .cs-countdown-title {
+  color: var(--text-muted);
+}
+
+@container (width < 165px) {
+  .cs-outline-root .cs-countdown-row {
+    gap: 3px;
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+
+  .cs-countdown-days {
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+}
+
+@container (width < 125px) {
+  .cs-outline-root .cs-countdown-row {
+    align-items: start;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.modal.cs-countdown-editor {
+  width: min(390px, 92vw);
+}
+
+.cs-countdown-editor [hidden] {
+  display: none;
+}
+
+.cs-countdown-fields label {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-medium);
+}
+
+.cs-countdown-fields input:is([type="date"], [type="text"]) {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  height: 36px;
+  padding: 6px 10px;
+  font: inherit;
+  font-weight: normal;
+}
+
+.cs-countdown-hint {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.cs-countdown-confirm {
+  overflow-wrap: anywhere;
+}
+
+.cs-countdown-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 20px;
+  gap: 10px;
+}
+
+.cs-countdown-controls .cs-countdown-remove {
+  margin-inline-end: auto;
+  color: var(--text-error);
+  background: transparent;
+  box-shadow: none;
+}
+
+.cs-countdown-controls .cs-countdown-remove:hover {
+  background: var(--background-modifier-hover);
+}
+
+.cs-outline-root.cs-with-countdown .cs-calendar {
+  max-height: max(0px, 65% - 48px);
+  scrollbar-width: thin;
 }
 
 .cs-outline-root .cs-calendar {
@@ -234,7 +625,7 @@
   grid-template-rows: auto auto minmax(0, 1fr);
   container-type: inline-size;
   max-height: max(58%, min(200px, 70%));
-  margin: 0 min(12px, var(--cs-outline-max-width, 300px) * 0.06) 16px;
+  margin: 0 var(--cs-widget-inset) 16px;
   padding-top: 8px;
   border-top: 1px solid var(--background-modifier-border);
   overflow: hidden auto;
@@ -379,12 +770,14 @@
   }
 }
 
-@container (width < 132px) {
+@container (width < 148px) {
   .cs-calendar-header {
     flex-direction: column;
     margin-bottom: 0;
   }
+}
 
+@container (width < 132px) {
   .cs-outline-root .cs-calendar button,
   .cs-calendar-week {
     font-size: 10px;

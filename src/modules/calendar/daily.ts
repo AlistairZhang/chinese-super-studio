@@ -1,6 +1,9 @@
-import { App, Modal, Notice, Setting, TFile, normalizePath } from "obsidian";
+import { App, Modal, Notice, Setting, TFile, moment as obsidianMoment, normalizePath } from "obsidian";
 import type { Moment } from "moment";
 import { DailyLocation, diaryPath } from "./core";
+
+// 保留宿主提供的 Moment.js 调用签名，兼容启用了模块互操作的构建。
+export const moment = obsidianMoment as typeof obsidianMoment & typeof import("moment");
 
 // 日记核心插件暂无公开的任意日期入口。把可选的接口封装在此处，
 // 交给核心插件处理模板、子目录和文件名，不自行写入其他目录。

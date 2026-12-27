@@ -1,4 +1,4 @@
-// 浮动目录纯逻辑测试（移植自 lzjin426/obsidian-feishu-outline 的测试用例）。
+// 文档目录纯逻辑测试（移植自 lzjin426/obsidian-feishu-outline 的测试用例）。
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as plugin from "../src/modules/outline/core.ts";
