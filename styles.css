@@ -429,3 +429,28 @@
 .cs-attachment-plan .cs-attachment-list strong {
   color: var(--text-normal);
 }
+
+/* 文件列表字数。让文件名先收缩，右侧统计始终保持一行。 */
+.nav-files-container [data-cs-word-count] > .tree-item-inner {
+  min-width: 0;
+}
+
+.nav-files-container [data-cs-word-count]::after {
+  content: attr(data-cs-word-count);
+  flex: 0 0 auto;
+  align-self: center;
+  margin-inline-start: auto;
+  padding-inline-start: 0.45em;
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  letter-spacing: normal;
+  white-space: nowrap;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.nav-files-container [data-cs-word-count]:has([contenteditable="true"])::after {
+  display: none;
+}

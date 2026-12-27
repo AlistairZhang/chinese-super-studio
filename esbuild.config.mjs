@@ -1,11 +1,15 @@
 import esbuild from "esbuild";
 import { builtinModules } from "node:module";
+import { readFileSync } from "node:fs";
 import process from "process";
 
 const banner = `/*
 Chinese Super Studio
 本文件由 esbuild 生成，请编辑 src/ 下的源码。
 https://github.com/AlistairZhang/chinese-super-studio
+*/
+/* @lezer/markdown
+${readFileSync(new URL("./node_modules/@lezer/markdown/LICENSE", import.meta.url), "utf8").trim()}
 */
 `;
 

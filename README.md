@@ -42,6 +42,14 @@ Each note gets an independent copy of a shared attachment. Repeated references w
 
 The module works with indexed local Markdown links and embeds. It leaves external URLs, code blocks and properties alone. Obsidian handles link updates on moves, so enable automatic internal link updates. Disable any other plugin that also handles the same paste, rename or move operations.
 
+### 5. Word counts in the file explorer
+
+Turn on **字数统计** in the plugin settings to show counts next to Markdown notes (`2100字`) and folders (`4篇·12680字`). Folder totals include subfolders. An empty note counts as one note with zero words. Folders without Markdown notes have no label. You can hide either type of label separately.
+
+The counter estimates Microsoft Word's word count for mixed Chinese and English text. It counts headings, table cells and visible link labels. It skips properties, comments, fenced or indented code blocks, images and embedded notes. Only `.md` files contribute. Punctuation and complex formatting can produce differences from Word.
+
+The first scan runs in batches on your device. The local cache stores paths, modification times, sizes and counts. No note text is stored in the cache. Edits update the note and its parent folders after a short pause. Use **重新统计** to rebuild the cache.
+
 ## Settings
 
 All settings are organized by module in **Settings → Chinese Super Studio** (Simplified Chinese interface) and integrate with Obsidian's global Settings Search (Obsidian 1.13.0+):
@@ -62,6 +70,10 @@ All settings are organized by module in **Settings → Chinese Super Studio** (S
 | Attachments | Enable attachment management | Handle new files, shared links, note moves and renames | Off |
 | Attachments | Folder name | A single subfolder name, relative to each note | `附件库` |
 | Attachments | Preview | Review existing attachments before organizing | Manual |
+| Word count | Enable word counts | Count Markdown notes locally and show totals in the file explorer | Off |
+| Word count | Show note counts | Show a word count next to each note | On |
+| Word count | Show folder totals | Show the number of notes and their combined word count | On |
+| Word count | Recount all notes | Rebuild the local cache | Manual |
 | Email addresses | Show email addresses as plain text | Disable clicks on email addresses and mailto links | On |
 
 ## Installation
@@ -97,6 +109,7 @@ npm test        # Run unit tests
 - The floating outline module is ported from [lzjin426/obsidian-feishu-outline](https://github.com/lzjin426/obsidian-feishu-outline) (MIT License, Copyright (c) 2026 Fullstop), adapted to always-visible mode with configurable width and title display. This project is not affiliated with Feishu.
 - The timestamp module is streamlined from [fengsy2007/obsidian-time-marker](https://github.com/fengsy2007/obsidian-time-marker) (MIT License, inspired by [Gru80/obsidian-timestamper](https://github.com/Gru80/obsidian-timestamper)), redesigned as a right-click submenu with configurable menu position, color wrapping, and auto-newline.
 - [Plain Links Tools](https://github.com/soheidon/Plain-Links-Tools) by Sohei IDE inspired the email display option.
+- [Novel Word Count](https://github.com/isaaclyman/novel-word-count-obsidian) by Isaac Lyman inspired the file explorer display. The independent counter uses [Lezer's Markdown parser](https://github.com/lezer-parser/markdown) (MIT).
 
 Licensed under the [MIT License](LICENSE).
 
@@ -153,6 +166,14 @@ Licensed under the [MIT License](LICENSE).
 
 插件根据 Obsidian 能识别的正文链接和嵌入内容整理本地附件。网址、代码块和笔记属性里的内容不参与整理。若其他软件也使用这些文件，批量整理前请先备份，检查外部引用。
 
+#### 5. 字数统计
+
+在「设置 → Chinese Super Studio → 字数统计」中开启。左侧文件列表会在笔记名右侧显示 `2100字`，在文件夹名右侧显示 `4篇·12680字`。两种显示可以单独关闭。如果你正在使用 Novel Word Count，建议先停用它，避免重复显示。
+
+- **统计范围**。只统计 `.md` 笔记，文件夹合计包含所有子文件夹。空笔记计为一篇，显示 `0字`。没有笔记的文件夹不显示统计。图片、PDF、Word 文档、白板等文件都不计入。
+- **计算方式**。按 Word 的字数规则估算中英文混排内容。汉字和常见中文标点逐个计数，英文按单词计数，`12.5%` 算一个字。标题、表格文字、链接显示文字计入字数。笔记属性、注释、代码块、图片和嵌入的其他笔记不计入。部分标点和复杂排版的结果可能与 Word 有差异。
+- **更新方式**。首次开启时分批读取笔记。停止输入约半秒后，笔记及上级文件夹的数字会自动更新。缓存只在本机保存文件路径、修改时间、大小和字数，不保存笔记正文。需要时可点击「重新统计」。
+
 ### 安装方法
 
 - **社区插件市场**：在 Obsidian「设置 → 第三方插件」中搜索 **Chinese Super Studio** 安装并启用。
@@ -163,4 +184,5 @@ Licensed under the [MIT License](LICENSE).
 - 浮动目录模块移植自 [lzjin426/obsidian-feishu-outline](https://github.com/lzjin426/obsidian-feishu-outline)（MIT 许可，Copyright (c) 2026 Fullstop）。本项目与飞书官方无关。
 - 插入时间模块精简移植自 [fengsy2007/obsidian-time-marker](https://github.com/fengsy2007/obsidian-time-marker)（MIT 许可，参考自 [Gru80/obsidian-timestamper](https://github.com/Gru80/obsidian-timestamper)）。
 - 邮箱地址的显示功能参考了 Sohei IDE 的 [Plain Links Tools](https://github.com/soheidon/Plain-Links-Tools)。
+- 文件列表的显示方式参考了 Isaac Lyman 的 [Novel Word Count](https://github.com/isaaclyman/novel-word-count-obsidian)。字数统计模块独立实现，使用 [Lezer Markdown 解析器](https://github.com/lezer-parser/markdown)（MIT 许可）。
 - 本项目采用 [MIT](LICENSE) 开源许可。

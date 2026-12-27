@@ -4,6 +4,7 @@ import { AttachmentModule } from "./modules/attachments";
 import { PlainEmailModule } from "./modules/plain-email";
 import { OutlineModule } from "./modules/outline";
 import { TimeMarkerModule } from "./modules/time-marker";
+import { WordCountModule } from "./modules/word-count";
 import { ModuleId, StudioSettings, StudioSettingTab, mergeSettings } from "./settings";
 
 /** 每个功能模块都是一个可独立加载／卸载的 Component，并可选地响应设置变更。 */
@@ -12,6 +13,7 @@ interface StudioModule extends Component {
 }
 
 const MODULE_FACTORIES: Record<ModuleId, (plugin: ChineseSuperStudioPlugin) => StudioModule> = {
+  wordCount: (plugin) => new WordCountModule(plugin),
   attachments: (plugin) => new AttachmentModule(plugin),
   outline: (plugin) => new OutlineModule(plugin),
   timeMarker: (plugin) => new TimeMarkerModule(plugin),
@@ -57,6 +59,11 @@ export default class ChineseSuperStudioPlugin extends Plugin {
   openAttachmentPreview(): void {
     const module = this.modules.get("attachments");
     if (module instanceof AttachmentModule) module.openPreview();
+  }
+
+  recountNotes(): void {
+    const module = this.modules.get("wordCount");
+    if (module instanceof WordCountModule) module.recount();
   }
 
   private startModule(id: ModuleId): void {

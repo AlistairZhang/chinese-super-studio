@@ -1,6 +1,7 @@
 import { App, PluginSettingTab, SettingDefinitionItem } from "obsidian";
 import { DEFAULT_FOLDER, folderName } from "./modules/attachments/core";
 import type ChineseSuperStudioPlugin from "./main";
+import type { DisplayOptions } from "./modules/word-count/stats";
 import { TitleOverflow, normalizeTitleOverflow } from "./modules/outline/core";
 import {
   DEFAULT_TIME_COLOR,
@@ -32,6 +33,7 @@ export interface TimeMarkerSettings {
 }
 
 export interface ModuleToggles {
+  wordCount: boolean;
   attachments: boolean;
   outline: boolean;
   timeMarker: boolean;
@@ -42,14 +44,17 @@ export type ModuleId = keyof ModuleToggles;
 
 export interface StudioSettings {
   modules: ModuleToggles;
+  wordCount: DisplayOptions;
   attachments: { folder: string };
   outline: OutlineSettings;
   timeMarker: TimeMarkerSettings;
 }
 
 export const DEFAULT_SETTINGS: StudioSettings = {
+  wordCount: { showNotes: true, showFolders: true },
   attachments: { folder: DEFAULT_FOLDER },
   modules: {
+    wordCount: false,
     attachments: false,
     outline: true,
     timeMarker: true,
@@ -83,6 +88,10 @@ export function mergeSettings(saved: unknown): StudioSettings {
   const savedTimeMarker = data.timeMarker as Partial<TimeMarkerSettings> | undefined;
   return {
     attachments: { folder: folderName(data.attachments?.folder) ?? DEFAULT_FOLDER },
+    wordCount: {
+      showNotes: data.wordCount?.showNotes !== false,
+      showFolders: data.wordCount?.showFolders !== false,
+    },
     modules: { ...DEFAULT_SETTINGS.modules, ...(data.modules ?? {}) },
     outline: {
       ...DEFAULT_SETTINGS.outline,
@@ -251,6 +260,37 @@ export class StudioSettingTab extends PluginSettingTab {
       },
       {
         type: "group",
+        id: "word-count",
+        heading: "字数统计",
+        items: [
+          {
+            name: "启用字数统计",
+            desc: "在文件列表右侧显示字数。只统计 Markdown 笔记，按中英文混排估算，在本机缓存结果。",
+            control: { type: "toggle", key: "modules.wordCount", defaultValue: DEFAULT_SETTINGS.modules.wordCount },
+          },
+          {
+            name: "显示文档字数",
+            desc: "例如 2100字。",
+            visible: () => this.plugin.settings.modules.wordCount,
+            control: { type: "toggle", key: "wordCount.showNotes", defaultValue: DEFAULT_SETTINGS.wordCount.showNotes },
+          },
+          {
+            name: "显示文件夹统计",
+            desc: "包含子文件夹中的笔记，例如 4篇·12680字。没有笔记的文件夹不显示统计。",
+            visible: () => this.plugin.settings.modules.wordCount,
+            control: { type: "toggle", key: "wordCount.showFolders", defaultValue: DEFAULT_SETTINGS.wordCount.showFolders },
+          },
+          {
+            name: "重新统计全部文档",
+            visible: () => this.plugin.settings.modules.wordCount,
+            render: setting => {
+              setting.addButton(b => b.setButtonText("重新统计").onClick(() => this.plugin.recountNotes()));
+            },
+          },
+        ],
+      },
+      {
+        type: "group",
         id: "attachments",
         heading: "附件管理",
         items: [
@@ -296,6 +336,12 @@ export class StudioSettingTab extends PluginSettingTab {
 
   getControlValue(key: string): unknown {
     switch (key) {
+      case "modules.wordCount":
+        return this.plugin.settings.modules.wordCount;
+      case "wordCount.showNotes":
+        return this.plugin.settings.wordCount.showNotes;
+      case "wordCount.showFolders":
+        return this.plugin.settings.wordCount.showFolders;
       case "modules.attachments":
         return this.plugin.settings.modules.attachments;
       case "attachments.folder":
@@ -331,6 +377,15 @@ export class StudioSettingTab extends PluginSettingTab {
 
   async setControlValue(key: string, value: unknown): Promise<void> {
     switch (key) {
+      case "modules.wordCount":
+        await this.plugin.setModuleEnabled("wordCount", Boolean(value));
+        this.update();
+        break;
+      case "wordCount.showNotes":
+      case "wordCount.showFolders":
+        this.plugin.settings.wordCount[key === "wordCount.showNotes" ? "showNotes" : "showFolders"] = Boolean(value);
+        await this.plugin.saveSettings();
+        break;
       case "modules.attachments":
         await this.plugin.setModuleEnabled("attachments", Boolean(value));
         this.update();
