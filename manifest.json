@@ -1,7 +1,7 @@
 {
   "id": "chinese-super-studio",
   "name": "Chinese Super Studio",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "minAppVersion": "1.13.0",
   "description": "Write in Chinese with note and folder word counts, attachment management, a floating outline, daily notes calendar and timestamps.",
   "author": "AlistairZhang",

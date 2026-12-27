@@ -29,7 +29,7 @@ export class ExplorerCounts extends Component {
     for (const root of roots) {
       if (this.roots.has(root)) continue;
       const observer = new MutationObserver(() => this.refresh());
-      observer.observe(root, { subtree: true, childList: true, attributeFilter: ["data-path"] });
+      observer.observe(root, { subtree: true, childList: true, attributeFilter: ["data-path", "contenteditable"] });
       this.roots.set(root, observer);
     }
     this.refresh();
@@ -42,7 +42,8 @@ export class ExplorerCounts extends Component {
       const options = this.options();
       for (const root of this.roots.keys()) {
         root.querySelectorAll<HTMLElement>(rows).forEach(row => {
-          const label = this.index.label(row.dataset.path ?? "", row.hasClass("nav-folder-title"), options);
+          const editing = row.querySelector('[contenteditable="true"]');
+          const label = editing ? null : this.index.label(row.dataset.path ?? "", row.hasClass("nav-folder-title"), options);
           if (label === row.getAttribute(attr)) return;
           if (label === null) row.removeAttribute(attr);
           else row.setAttribute(attr, label);

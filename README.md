@@ -50,6 +50,12 @@ The counter estimates Microsoft Word's word count for mixed Chinese and English 
 
 The first scan runs in batches on your device. The local cache stores paths, modification times, sizes and counts. No note text is stored in the cache. Edits update the note and its parent folders after a short pause. Use **重新统计** to rebuild the cache.
 
+### 6. Open notes in new tabs
+
+Turn on **在新标签页打开笔记** under **标签页** to keep your current note open when you click a Markdown file in the file explorer or a date in the daily notes calendar. If the note is already open, Obsidian switches to its tab. Notes with the same name in different folders have separate tabs.
+
+The current tab is reused if it is empty and unpinned. Attachments, links in the note body and shortcuts for splits and new windows keep their usual behavior. This setting is off by default.
+
 ## Settings
 
 All settings are organized by module in **Settings → Chinese Super Studio** (Simplified Chinese interface) and integrate with Obsidian's global Settings Search (Obsidian 1.13.0+):
@@ -62,6 +68,7 @@ All settings are organized by module in **Settings → Chinese Super Studio** (S
 | Floating Outline | Show note title | Display the current note filename above the outline | On |
 | Floating Outline | Show daily notes calendar | Keep a calendar below the outline. Requires the Daily notes core plugin | On |
 | Floating Outline | Confirm new daily notes | Ask before creating a missing note | On |
+| Tabs | Open notes in new tabs | Keep the current note open and switch to an existing tab when available | Off |
 | Time Marker | Enable right-click timestamp | Toggle the context menu entry on or off | On |
 | Time Marker | Context menu position | Top of menu / Insert section / Clipboard section / Bottom | Top of menu |
 | Time Marker | Colored timestamp | Wrap inserted timestamps in `<font color="...">` | On |
@@ -173,6 +180,14 @@ Licensed under the [MIT License](LICENSE).
 - **统计范围**。只统计 `.md` 笔记，文件夹合计包含所有子文件夹。空笔记计为一篇，显示 `0字`。没有笔记的文件夹不显示统计。图片、PDF、Word 文档、白板等文件都不计入。
 - **计算方式**。按 Word 的字数规则估算中英文混排内容。汉字和常见中文标点逐个计数，英文按单词计数，`12.5%` 算一个字。标题、表格文字、链接显示文字计入字数。笔记属性、注释、代码块、图片和嵌入的其他笔记不计入。部分标点和复杂排版的结果可能与 Word 有差异。
 - **更新方式**。首次开启时分批读取笔记。停止输入约半秒后，笔记及上级文件夹的数字会自动更新。缓存只在本机保存文件路径、修改时间、大小和字数，不保存笔记正文。需要时可点击「重新统计」。
+
+#### 6. 在新标签页打开笔记
+
+在「设置 → Chinese Super Studio → 标签页」中开启「在新标签页打开笔记」。开启后，点击左侧文件列表中的 Markdown 笔记或日历中的日期，当前笔记会留在原标签页。这个选项默认关闭。
+
+- 笔记已打开时，直接切换到原标签页。不同文件夹里的同名笔记会分别打开。
+- 当前标签页空白且未固定时，优先使用这个空白页。已固定的标签页会保留。
+- 新建日记时沿用原有的确认设置。附件、正文链接、分屏和新窗口快捷键仍按原来的方式打开。
 
 ### 安装方法
 

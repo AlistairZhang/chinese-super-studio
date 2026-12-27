@@ -1,6 +1,7 @@
 import type { Extension } from "@codemirror/state";
 import { Component, Plugin } from "obsidian";
 import { AttachmentModule } from "./modules/attachments";
+import { NoteTabsModule } from "./modules/note-tabs";
 import { PlainEmailModule } from "./modules/plain-email";
 import { OutlineModule } from "./modules/outline";
 import { TimeMarkerModule } from "./modules/time-marker";
@@ -13,6 +14,7 @@ interface StudioModule extends Component {
 }
 
 const MODULE_FACTORIES: Record<ModuleId, (plugin: ChineseSuperStudioPlugin) => StudioModule> = {
+  noteTabs: (plugin) => new NoteTabsModule(plugin.app),
   wordCount: (plugin) => new WordCountModule(plugin),
   attachments: (plugin) => new AttachmentModule(plugin),
   outline: (plugin) => new OutlineModule(plugin),
@@ -54,6 +56,11 @@ export default class ChineseSuperStudioPlugin extends Plugin {
     if (enabled) this.startModule(id);
     else this.stopModule(id);
     await this.saveData(this.settings);
+  }
+
+  get noteTabs(): NoteTabsModule | undefined {
+    const module = this.modules.get("noteTabs");
+    return module instanceof NoteTabsModule ? module : undefined;
   }
 
   openAttachmentPreview(): void {

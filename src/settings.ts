@@ -33,6 +33,7 @@ export interface TimeMarkerSettings {
 }
 
 export interface ModuleToggles {
+  noteTabs: boolean;
   wordCount: boolean;
   attachments: boolean;
   outline: boolean;
@@ -54,6 +55,7 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   wordCount: { showNotes: true, showFolders: true },
   attachments: { folder: DEFAULT_FOLDER },
   modules: {
+    noteTabs: false,
     wordCount: false,
     attachments: false,
     outline: true,
@@ -201,6 +203,18 @@ export class StudioSettingTab extends PluginSettingTab {
       },
       {
         type: "group",
+        id: "note-tabs",
+        heading: "标签页",
+        items: [
+          {
+            name: "在新标签页打开笔记",
+            desc: "点击文件列表中的笔记或日历中的日期时，保留当前笔记。已打开的笔记会直接切换到原标签页。当前标签页空白时优先使用它。",
+            control: { type: "toggle", key: "modules.noteTabs", defaultValue: DEFAULT_SETTINGS.modules.noteTabs },
+          },
+        ],
+      },
+      {
+        type: "group",
         id: "time-marker",
         heading: "插入时间",
         items: [
@@ -336,6 +350,8 @@ export class StudioSettingTab extends PluginSettingTab {
 
   getControlValue(key: string): unknown {
     switch (key) {
+      case "modules.noteTabs":
+        return this.plugin.settings.modules.noteTabs;
       case "modules.wordCount":
         return this.plugin.settings.modules.wordCount;
       case "wordCount.showNotes":
@@ -377,6 +393,9 @@ export class StudioSettingTab extends PluginSettingTab {
 
   async setControlValue(key: string, value: unknown): Promise<void> {
     switch (key) {
+      case "modules.noteTabs":
+        await this.plugin.setModuleEnabled("noteTabs", Boolean(value));
+        break;
       case "modules.wordCount":
         await this.plugin.setModuleEnabled("wordCount", Boolean(value));
         this.update();

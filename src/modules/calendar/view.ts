@@ -170,6 +170,11 @@ export class DiaryCalendar extends Component {
         });
       });
       if (!file || this.stopped) return;
+      const tabs = this.outline.noteTabs;
+      if (tabs && newLeaf !== "split" && newLeaf !== "window") {
+        await tabs.open(file);
+        return;
+      }
       const { leaf } = this.view;
       const target = newLeaf || leaf.getViewState().pinned
         ? this.app.workspace.getLeaf(newLeaf || "tab") : leaf;

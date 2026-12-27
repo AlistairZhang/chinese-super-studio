@@ -21,6 +21,10 @@ export class OutlineModule extends Component {
     return this.plugin.settings.outline;
   }
 
+  get noteTabs() {
+    return this.plugin.noteTabs;
+  }
+
   onload(): void {
     const { workspace, metadataCache, vault } = this.app;
     this.registerEvent(workspace.on("layout-change", () => this.scheduleRefresh()));
